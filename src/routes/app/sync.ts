@@ -102,6 +102,10 @@ router.get('/snapshot', async (req, res, next) => {
     const data = await pullSnapshotTable(table, after, limit, c0);
     success(res, data);
   } catch (err) {
+    // 未开放 snapshot 的表白名单 → 400，避免被全局 errorHandler 吞成模糊 500
+    if (err instanceof Error && /snapshot 不支持表/.test(err.message)) {
+      return fail(res, err.message, -1, 400);
+    }
     next(err);
   }
 });

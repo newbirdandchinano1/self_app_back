@@ -7,6 +7,18 @@ function escIdent(name: string): string {
   return `\`${String(name).replace(/`/g, '``')}\``;
 }
 
+/**
+ * Bootstrap 可全量分页、但不进 Change Log / SSE 广播的账号配置表。
+ * App `SNAPSHOT_GROUPS` 首组依赖 users + app_settings；与 changelog 白名单刻意分离。
+ */
+export const SNAPSHOT_BOOTSTRAP_ONLY_TABLES = new Set<string>(['users', 'app_settings']);
+
+export function isSnapshotTable(table: string): boolean {
+  const t = String(table ?? '').trim();
+  if (!t || !isAllowedTable(t)) return false;
+  return SYNC_CHANGE_LOG_TABLES.has(t) || SNAPSHOT_BOOTSTRAP_ONLY_TABLES.has(t);
+}
+
 /** 会话开始时读一次 cursor0；后续分页原样回传，禁止每页重读 MAX(id) */
 export async function getSnapshotCursor0(): Promise<number> {
   try {
@@ -39,7 +51,7 @@ export async function pullSnapshotTable(
   cursor0: number,
 ): Promise<SnapshotPage> {
   const t = String(table ?? '').trim();
-  if (!SYNC_CHANGE_LOG_TABLES.has(t) || !isAllowedTable(t)) {
+  if (!isSnapshotTable(t)) {
     throw new Error(`snapshot 不支持表 ${t}`);
   }
   const lim = Math.min(Math.max(1, Math.floor(limit || 200)), SNAPSHOT_LIMIT_MAX);

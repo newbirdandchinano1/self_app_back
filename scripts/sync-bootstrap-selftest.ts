@@ -94,7 +94,16 @@ async function main() {
     } catch {
       unsupported = true;
     }
-    check('非 changelog 表白名单拒绝 snapshot', unsupported);
+    check('敏感表 admin_users 拒绝 snapshot', unsupported);
+
+    // Bootstrap 首组依赖：users / app_settings 可 snapshot，但仍不进 Change Log
+    const usersPage = await pullSnapshotTable('users', null, 10, frozen);
+    check('users 可 bootstrap snapshot', usersPage.table === 'users' && Array.isArray(usersPage.rows));
+    const settingsPage = await pullSnapshotTable('app_settings', null, 10, frozen);
+    check(
+      'app_settings 可 bootstrap snapshot',
+      settingsPage.table === 'app_settings' && Array.isArray(settingsPage.rows),
+    );
 
     const pull = await pullSyncChanges({ since: frozen, limit: 50 });
     const upsert = pull.events.find((e) => e.pk === taskId && e.op === 'upsert');
