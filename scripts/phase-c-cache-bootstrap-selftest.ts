@@ -187,8 +187,22 @@ async function main() {
       async () => ({ h: 4 }),
       { ttlMs: 300_000, tags: [CACHE_TAGS.dayBoundary] },
     );
+    await memoryCache.getOrSet(
+      'habits-grid:anon:x',
+      async () => ({ ok: true }),
+      { ttlMs: 45_000, tags: [CACHE_TAGS.habitsGrid] },
+    );
     invalidateTasksCachesForTables(['app_settings']);
     assert.equal(memoryCache.get('day-boundary:anon'), undefined);
+    assert.equal(memoryCache.get('habits-grid:anon:x'), undefined, 'app_settings 应失效 habitsGrid');
+
+    await memoryCache.getOrSet(
+      'habits-grid:anon:y',
+      async () => ({ ok: true }),
+      { ttlMs: 45_000, tags: [CACHE_TAGS.habitsGrid] },
+    );
+    invalidateTasksCachesForTables(['habit_check_ins']);
+    assert.equal(memoryCache.get('habits-grid:anon:y'), undefined);
     console.log('ok invalidate by dirty tables');
   }
 

@@ -32,7 +32,11 @@
     "test:phase-c": "tsx scripts/phase-c-cache-bootstrap-selftest.ts",
     "test:phase-e-gate": "tsx scripts/phase-e-gate-selftest.ts",
     "test:phase-e-loadtest": "tsx scripts/phase-e-loadtest.ts",
-    "test:phase-e": "tsx scripts/phase-e-run-priority.ts"
+    "test:phase-e": "tsx scripts/phase-e-run-priority.ts",
+    "baseline:phase-0": "tsx scripts/phase-0-baseline.ts",
+    "test:phase-2": "tsx scripts/phase-2-perf-selftest.ts",
+    "audit:phase-5": "tsx scripts/phase-5-pool-audit.ts",
+    "test:phase-6": "tsx scripts/phase-6-regression.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

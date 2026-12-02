@@ -39,9 +39,9 @@ export const concurrencyConfig = {
   enabled: process.env.CONCURRENCY_LIMIT_ENABLED !== 'false',
   /**
    * 全局并发上限（单池模式，或分池开启时作为跨池总帽）。
-   * 阶段 A 灰度默认 12（旧 50）。
+   * Phase 5：默认 16（阶段 A 曾为 12）；须 ≥ pageMax+syncMax 主场景，禁止直接拉回 50。
    */
-  apiMax: parsePositiveInt(process.env.API_CONCURRENCY_MAX, 12),
+  apiMax: parsePositiveInt(process.env.API_CONCURRENCY_MAX, 16),
   aiMax: parsePositiveInt(process.env.AI_CONCURRENCY_MAX, 8),
   /**
    * 分池开关：轻量读 / 页面重查询 / 同步 / 写入。
@@ -49,11 +49,16 @@ export const concurrencyConfig = {
    */
   pagePoolsEnabled: process.env.PAGE_CONCURRENCY_LIMIT_ENABLED !== 'false',
   lightMax: parsePositiveInt(process.env.API_LIGHT_CONCURRENCY_MAX, 16),
-  pageMax: parsePositiveInt(process.env.API_PAGE_CONCURRENCY_MAX, 6),
-  syncMax: parsePositiveInt(process.env.API_SYNC_CONCURRENCY_MAX, 4),
+  /** Phase 5：默认 8（旧 6）；SQL 已瘦身后的温和抬升，上限建议 ≤10 */
+  pageMax: parsePositiveInt(process.env.API_PAGE_CONCURRENCY_MAX, 8),
+  /** Phase 5：默认 6（旧 4）；对齐 Phase 4 冷启动/同步并行 */
+  syncMax: parsePositiveInt(process.env.API_SYNC_CONCURRENCY_MAX, 6),
   writeMax: parsePositiveInt(process.env.API_WRITE_CONCURRENCY_MAX, 6),
-  /** 单身份并发上限；0=关闭 */
-  userMax: parseNonNegativeInt(process.env.API_USER_CONCURRENCY_MAX, 4),
+  /**
+   * 单身份并发上限；0=关闭。
+   * Phase 3：默认 6，对齐 APP MAX_IN_FLIGHT=6；禁止为掩盖慢查询继续拉高。
+   */
+  userMax: parseNonNegativeInt(process.env.API_USER_CONCURRENCY_MAX, 6),
 };
 
 /** Phase 5：多端同步硬化配置 */
@@ -82,6 +87,14 @@ export const tasksPageConfig = {
    * 不得假设旧大 bootstrap 已消失（B1 拒包另轨）。
    */
   bootstrapV2Enabled: process.env.TASKS_BOOTSTRAP_V2_ENABLED === 'true',
+  /**
+   * Phase 2：habits-grid SQL 列裁剪 + 日期窗直查。默认开；`HABITS_GRID_SQL_V2=false` 回旧 listAllRecords。
+   */
+  habitsGridSqlV2: process.env.HABITS_GRID_SQL_V2 !== 'false',
+  /**
+   * Phase 2：heatmap 冷路径 SQL 聚合。默认开；`HEATMAP_SQL_AGG=false` 回旧内存聚合。
+   */
+  heatmapSqlAgg: process.env.HEATMAP_SQL_AGG !== 'false',
 };
 
 /**
@@ -96,6 +109,9 @@ export const cacheConfig = {
   /** heatmap：按身份+范围，默认 60s */
   heatmapTtlMs: parsePositiveInt(process.env.CACHE_HEATMAP_TTL_MS, 60_000),
   heatmapSwrMs: parseNonNegativeInt(process.env.CACHE_HEATMAP_SWR_MS, 30_000),
+  /** habits-grid：30～60s，默认 45s */
+  habitsGridTtlMs: parsePositiveInt(process.env.CACHE_HABITS_GRID_TTL_MS, 45_000),
+  habitsGridSwrMs: parseNonNegativeInt(process.env.CACHE_HABITS_GRID_SWR_MS, 30_000),
   /** day boundary：5 分钟 */
   dayBoundaryTtlMs: parsePositiveInt(process.env.CACHE_DAY_BOUNDARY_TTL_MS, 300_000),
   dayBoundarySwrMs: parseNonNegativeInt(process.env.CACHE_DAY_BOUNDARY_SWR_MS, 60_000),

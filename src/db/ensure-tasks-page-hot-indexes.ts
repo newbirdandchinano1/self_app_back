@@ -87,4 +87,38 @@ export async function ensureTasksPageHotIndexes(): Promise<void> {
        ON frog_completion_events (assigned_ymd(32), created_at(64))`,
     );
   }
+
+  // Phase 2：habits-grid / heatmap 热点（无 user_id；过滤键以 schema 为准）
+  if (await tableExists('habit_check_ins')) {
+    // 覆盖 date-window：WHERE record_date BETWEEN ? AND ?，回表取 habit_id/count
+    await ensureIndex(
+      'habit_check_ins',
+      'idx_hci_record_habit',
+      `CREATE INDEX idx_hci_record_habit
+       ON habit_check_ins (record_date(32), habit_id(191), id(191))`,
+    );
+  }
+
+  if (await tableExists('habits')) {
+    await ensureIndex(
+      'habits',
+      'idx_habits_updated_at',
+      `CREATE INDEX idx_habits_updated_at ON habits (updated_at(64), id(191))`,
+    );
+    if (await columnExists('habits', 'context')) {
+      await ensureIndex(
+        'habits',
+        'idx_habits_context',
+        `CREATE INDEX idx_habits_context ON habits (context(191), id(191))`,
+      );
+    }
+  }
+
+  if (await tableExists('habit_contexts')) {
+    await ensureIndex(
+      'habit_contexts',
+      'idx_habit_contexts_sort',
+      `CREATE INDEX idx_habit_contexts_sort ON habit_contexts (sort_order, id(191))`,
+    );
+  }
 }

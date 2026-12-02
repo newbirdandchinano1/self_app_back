@@ -38,12 +38,12 @@ import {
   resolveTaskViewPagination,
 } from '../src/services/pages/tasks-bootstrap.js';
 
-/** 与前端 PAGE_API_TIMEOUTS_MS / D3 契约对齐（阶段 E 同灰度验收） */
+/** 与前端 PAGE_API_TIMEOUTS_MS 对齐（Phase 1：统一 12s；禁止仅后端限流） */
 const FRONTEND_TIMEOUT_CONTRACT_MS = {
-  core: 5_000,
-  projects: 5_000,
-  habits: 3_000,
-  heatmap: 8_000,
+  core: 12_000,
+  projects: 12_000,
+  habits: 12_000,
+  heatmap: 12_000,
   backgroundSync: 20_000,
 } as const;
 
@@ -126,14 +126,14 @@ section('对照实验：禁止仅后端限流未收前端 timeout');
       '拒绝上线：仅后端限流未同步前端 timeout/首屏并发（设 PHASE_E_BACKEND_ONLY_LIMIT=1 故意失败）',
     );
   }
-  assert.equal(FRONTEND_TIMEOUT_CONTRACT_MS.core, 5_000);
-  assert.equal(FRONTEND_TIMEOUT_CONTRACT_MS.habits, 3_000);
-  assert.equal(FRONTEND_TIMEOUT_CONTRACT_MS.heatmap, 8_000);
+  assert.equal(FRONTEND_TIMEOUT_CONTRACT_MS.core, 12_000);
+  assert.equal(FRONTEND_TIMEOUT_CONTRACT_MS.habits, 12_000);
+  assert.equal(FRONTEND_TIMEOUT_CONTRACT_MS.heatmap, 12_000);
   assert.equal(FRONTEND_TIMEOUT_CONTRACT_MS.backgroundSync, 20_000);
   console.log('ok co-gray contract (frontend timeouts expected)');
 }
 
-section('灰度开关默认值（阶段 E checklist）');
+section('灰度开关默认值（阶段 E + Phase 5）');
 {
   assert.equal(
     tasksPageConfig.bootstrapV2Enabled,
@@ -147,10 +147,10 @@ section('灰度开关默认值（阶段 E checklist）');
   );
   assert.equal(concurrencyConfig.pagePoolsEnabled, true, 'PAGE_CONCURRENCY_LIMIT_ENABLED 默认 true');
   assert.equal(concurrencyConfig.enabled, true);
-  assert.equal(concurrencyConfig.apiMax, 12);
-  assert.equal(concurrencyConfig.pageMax, 6);
-  assert.equal(concurrencyConfig.syncMax, 4);
-  assert.equal(concurrencyConfig.userMax, 4);
+  assert.equal(concurrencyConfig.apiMax, 16);
+  assert.equal(concurrencyConfig.pageMax, 8);
+  assert.equal(concurrencyConfig.syncMax, 6);
+  assert.equal(concurrencyConfig.userMax, 6);
   assert.equal(dbConfig.connectionLimit, 20);
   assert.equal(dbConfig.queueLimit, 50);
   assert.equal(dbConfig.acquireTimeoutMs, 3000);

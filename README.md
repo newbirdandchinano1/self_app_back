@@ -16,6 +16,8 @@ npm run dev
 
 环境变量见项目根目录 `.env` / `.env.example`。
 
+性能重构手册（超时 / 分池 / 冷启动顺序与验收）：[`PERF_REFACTOR_PLAN.md`](./PERF_REFACTOR_PLAN.md)；基线表见 [`PERF_BASELINE.md`](./PERF_BASELINE.md)。
+
 ## AI 相关
 
 场景 AI（饮食 / 财务 / 周复盘 / 备忘起草与改写等）均由 App **直连** Agent；本服务不代调。  

@@ -27,10 +27,17 @@ import {
   excludeTodosAlreadyCountedAsFrogs,
   filterNetCompletedEvents,
 } from '../calendar/net-completion.js';
+import { tasksPageConfig } from '../../config/index.js';
 import {
   resolveTasksBootstrapContext,
   type TasksBootstrapParams,
 } from './tasks-bootstrap.js';
+import {
+  loadFrogDayAggregatesSql,
+  loadRepeatingStandaloneTaskIdsForHeatmap,
+  loadTodoNetDayAggregatesSql,
+  mergeHeatmapDayCounts,
+} from './completion-heatmap-sql.js';
 
 /** 独立待办（Overview Scope）过滤条件，与 APP `TASK_OVERVIEW_SCOPE_WHERE` 一致 */
 export const OVERVIEW_SCOPE_TASK_WHERE = `(project_id IS NULL OR TRIM(project_id) = '')
@@ -933,7 +940,8 @@ export interface CompletionHeatmapParams extends TasksBootstrapParams {
   includeDayDetail?: boolean;
 }
 
-async function loadCompletionHeatmapUncached(
+/** 旧路径：拉事件再内存聚合（HEATMAP_SQL_AGG=false 或 includeDayDetail） */
+export async function loadCompletionHeatmapUncachedLegacy(
   params: CompletionHeatmapParams,
 ): Promise<CompletionHeatmapResult> {
   const context = resolveTasksBootstrapContext(params);
@@ -999,6 +1007,65 @@ async function loadCompletionHeatmapUncached(
   }
 
   return result;
+}
+
+/**
+ * SQL 聚合冷路径：counts 总览。
+ * includeDayDetail 走 legacy（明细仍需事件行）。
+ */
+export async function loadCompletionHeatmapUncachedSql(
+  params: CompletionHeatmapParams,
+): Promise<CompletionHeatmapResult> {
+  if (params.includeDayDetail === true) {
+    return loadCompletionHeatmapUncachedLegacy(params);
+  }
+
+  const context = resolveTasksBootstrapContext(params);
+  const boundary = context.dayBoundary;
+  const range = resolveHeatmapRange({
+    heatmapStart: params.heatmapStart,
+    heatmapEnd: params.heatmapEnd,
+    dayBoundary: boundary,
+  });
+
+  const repeatingTaskIds = await loadRepeatingStandaloneTaskIdsForHeatmap();
+  const frogAgg = await loadFrogDayAggregatesSql(range.startYmd, range.endYmd);
+  const todoAgg = await loadTodoNetDayAggregatesSql(
+    range.startYmd,
+    range.endYmd,
+    boundary,
+    repeatingTaskIds,
+    frogAgg.taskIdsByDay,
+  );
+
+  const countsByDay = mergeHeatmapDayCounts(
+    range.startYmd,
+    range.endYmd,
+    frogAgg.countsByDay,
+    todoAgg.countsByDay,
+    addDaysToLogicalYmd,
+  );
+
+  return {
+    meta: {
+      logicalToday: context.logicalToday,
+      heatmapStart: range.startYmd,
+      heatmapEnd: range.endYmd,
+      completionHeatmapWeeks: COMPLETION_HEATMAP_WEEKS,
+      serverTime: new Date().toISOString(),
+      todoNetCompleted: true,
+    },
+    countsByDay,
+  };
+}
+
+async function loadCompletionHeatmapUncached(
+  params: CompletionHeatmapParams,
+): Promise<CompletionHeatmapResult> {
+  if (tasksPageConfig.heatmapSqlAgg) {
+    return loadCompletionHeatmapUncachedSql(params);
+  }
+  return loadCompletionHeatmapUncachedLegacy(params);
 }
 
 export async function getCompletionHeatmap(

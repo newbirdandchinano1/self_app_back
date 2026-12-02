@@ -77,11 +77,12 @@ section('config defaults');
 assert.equal(dbConfig.connectionLimit, 20);
 assert.equal(dbConfig.queueLimit, 50);
 assert.equal(dbConfig.acquireTimeoutMs, 3000);
-assert.equal(concurrencyConfig.apiMax, 12);
-assert.equal(concurrencyConfig.pageMax, 6);
-assert.equal(concurrencyConfig.syncMax, 4);
+assert.equal(concurrencyConfig.apiMax, 16);
+assert.equal(concurrencyConfig.pageMax, 8);
+assert.equal(concurrencyConfig.syncMax, 6);
 assert.equal(concurrencyConfig.writeMax, 6);
 assert.equal(concurrencyConfig.lightMax, 16);
+assert.equal(concurrencyConfig.userMax, 6);
 console.log('ok config');
 
 section('classifyConcurrencyPool');
@@ -112,6 +113,14 @@ assert.equal(
 assert.equal(
   classifyConcurrencyPool(mockReq({ path: '/calendar/tasks/grid', originalUrl: '/api/app/calendar/tasks/grid' })),
   'light',
+);
+assert.equal(
+  classifyConcurrencyPool(mockReq({ path: '/health', originalUrl: '/health' })),
+  'light',
+);
+assert.equal(
+  classifyConcurrencyPool(mockReq({ method: 'POST', path: '/login', originalUrl: '/api/app/login' })),
+  'write',
 );
 assert.equal(
   classifyConcurrencyPool(mockReq({ method: 'PUT', path: '/sync/push', originalUrl: '/api/app/sync/push' })),
@@ -220,7 +229,8 @@ section('createAppConcurrencyMiddleware sync 不挤占 page');
     assert.equal(next, false);
     assert.equal(res.statusCode, 503);
   }
-  // sync 仍可过（独立池）；默认 apiMax=12 >= pageMax+1
+  // sync / light / write 仍可过（独立池）；apiMax 须盖住 page+1
+  assert.ok(concurrencyConfig.apiMax > concurrencyConfig.pageMax);
   {
     const res = mockRes();
     let next = false;
@@ -237,6 +247,41 @@ section('createAppConcurrencyMiddleware sync 不挤占 page');
       },
     );
     assert.equal(next, true, 'sync should not be blocked by full page pool');
+  }
+  {
+    const res = mockRes();
+    let next = false;
+    mw(
+      mockReq({
+        path: '/health',
+        originalUrl: '/health',
+        headers: { 'x-forwarded-for': '10.0.0.201' },
+        ip: '10.0.0.201',
+      } as never),
+      res,
+      () => {
+        next = true;
+      },
+    );
+    assert.equal(next, true, 'health(light) should not be blocked by full page pool');
+  }
+  {
+    const res = mockRes();
+    let next = false;
+    mw(
+      mockReq({
+        method: 'POST',
+        path: '/login',
+        originalUrl: '/api/app/login',
+        headers: { 'x-forwarded-for': '10.0.0.202' },
+        ip: '10.0.0.202',
+      } as never),
+      res,
+      () => {
+        next = true;
+      },
+    );
+    assert.equal(next, true, 'login(write) should not be blocked by full page pool');
   }
   void pageHolders;
 }

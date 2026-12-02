@@ -1,5 +1,10 @@
 import type { RowDataPacket } from 'mysql2';
 import {
+  cachedGetOrSet,
+  habitsGridCacheKey,
+  habitsGridCacheOpts,
+} from '../../cache/index.js';
+import {
   getTableFilteredSnapshotMeta,
   getTableMeta,
   listAllRecords,
@@ -31,6 +36,11 @@ import {
 import { dueDateYmd, isValidYmd } from '../../utils/ymd.js';
 import { formatScheduleDateToYMD } from '../../utils/schedule-meta.js';
 import { getRequestContext } from '../../utils/request-context.js';
+import {
+  loadHabitCheckInsForGridSql,
+  loadHabitContextsForGridSql,
+  loadHabitsForGridSql,
+} from './habits-grid-query.js';
 
 export const TASKS_PAGE_FILTERS_VERSION = 'tasks-page-v1';
 
@@ -1054,7 +1064,7 @@ function buildCheckInsByHabit(
   const byHabit = new Map<string, Record<string, number>>();
   for (const row of rows) {
     const habitId = String(row.habit_id ?? '');
-    const recordDate = String(row.record_date ?? '');
+    const recordDate = String(row.record_date ?? '').trim().slice(0, 10);
     if (!habitId || !recordDate) continue;
     const count = Math.max(0, Math.floor(Number(row.count ?? 0)));
     const prev = byHabit.get(habitId) ?? {};
@@ -1070,7 +1080,8 @@ function buildTodayCheckIns(
 ): Map<string, number> {
   const map = new Map<string, number>();
   for (const row of rows) {
-    if (String(row.record_date ?? '') !== logicalToday) continue;
+    const recordDate = String(row.record_date ?? '').trim().slice(0, 10);
+    if (recordDate !== logicalToday) continue;
     const habitId = String(row.habit_id ?? '');
     if (!habitId) continue;
     const count = Math.max(0, Math.floor(Number(row.count ?? 0)));
@@ -1079,48 +1090,14 @@ function buildTodayCheckIns(
   return map;
 }
 
-/**
- * 情境内：未完成在前、已完成沉底；组内稳定按 id。
- * 情境间：按 contextSortOrder / 标题（不再使用标签权重）。
- */
-function sortHabitsGridSections(
-  sections: HabitsGridSection[],
-  contextSortOrderById: Map<string, number>,
-): HabitsGridSection[] {
-  const done = (item: HabitsGridItem) => Boolean(item.displayCompleted);
-  const sorted = sections.map((sec) => ({
-    ...sec,
-    items: [...sec.items].sort((a, b) => {
-      const da = done(a);
-      const db = done(b);
-      if (da !== db) return da ? 1 : -1;
-      return a.id.localeCompare(b.id);
-    }),
-  }));
-  sorted.sort((a, b) => {
-    const orderA = contextSortOrderById.get(a.id) ?? 1_000_000;
-    const orderB = contextSortOrderById.get(b.id) ?? 1_000_000;
-    if (orderA !== orderB) return orderA - orderB;
-    return a.title.localeCompare(b.title, 'zh');
-  });
-  return sorted;
-}
-
-export async function getHabitsGrid(params: TasksBootstrapParams): Promise<HabitsGridResult> {
-  const context = resolveTasksBootstrapContext(params);
-  const logicalToday = context.logicalToday;
-
-  // B4：先取 habits 算最小打卡窗口，再查 check-ins（禁止默认 -400 天）
-  const [habits, contexts] = await Promise.all([
-    listAllRecords('habits'),
-    listAllRecords('habit_contexts'),
-  ]);
-  const checkInStart = resolveHabitsGridCheckInStartYmd(logicalToday, habits);
-  const checkInRows = await listAllRecords('habit_check_ins', {
-    startDate: checkInStart,
-    endDate: logicalToday,
-  });
-
+function assembleHabitsGridResult(params: {
+  logicalToday: string;
+  habits: Record<string, unknown>[];
+  contexts: Record<string, unknown>[];
+  checkInRows: Record<string, unknown>[];
+  dayBoundary: TasksDayBoundary;
+}): HabitsGridResult {
+  const { logicalToday, habits, contexts, checkInRows, dayBoundary } = params;
   const habitCheckInsByHabit = buildCheckInsByHabit(checkInRows);
   const todayCheckIns = buildTodayCheckIns(checkInRows, logicalToday);
 
@@ -1139,7 +1116,7 @@ export async function getHabitsGrid(params: TasksBootstrapParams): Promise<Habit
     habits: habitRows,
     habitCheckInsByHabit,
     todayCheckIns,
-    dayBoundary: context.dayBoundary,
+    dayBoundary,
   }).map((item) => {
     const resolved = resolveContextRef(item.context, contexts);
     return {
@@ -1213,4 +1190,102 @@ export async function getHabitsGrid(params: TasksBootstrapParams): Promise<Habit
       serverTime: new Date().toISOString(),
     },
   };
+}
+
+/** 旧路径：listAllRecords（HABITS_GRID_SQL_V2=false 回滚） */
+export async function getHabitsGridLegacy(
+  params: TasksBootstrapParams,
+): Promise<HabitsGridResult> {
+  const context = resolveTasksBootstrapContext(params);
+  const logicalToday = context.logicalToday;
+
+  const [habits, contexts] = await Promise.all([
+    listAllRecords('habits'),
+    listAllRecords('habit_contexts'),
+  ]);
+  const checkInStart = resolveHabitsGridCheckInStartYmd(logicalToday, habits);
+  const checkInRows = await listAllRecords('habit_check_ins', {
+    startDate: checkInStart,
+    endDate: logicalToday,
+  });
+
+  return assembleHabitsGridResult({
+    logicalToday,
+    habits,
+    contexts,
+    checkInRows,
+    dayBoundary: context.dayBoundary,
+  });
+}
+
+/** SQL v2：列裁剪 + check_ins 日期窗直查 */
+export async function getHabitsGridSqlV2(
+  params: TasksBootstrapParams,
+): Promise<HabitsGridResult> {
+  const context = resolveTasksBootstrapContext(params);
+  const logicalToday = context.logicalToday;
+
+  const [habits, contexts] = await Promise.all([
+    loadHabitsForGridSql(),
+    loadHabitContextsForGridSql(),
+  ]);
+  const checkInStart = resolveHabitsGridCheckInStartYmd(logicalToday, habits);
+  const checkInRows = await loadHabitCheckInsForGridSql(checkInStart, logicalToday);
+
+  return assembleHabitsGridResult({
+    logicalToday,
+    habits,
+    contexts,
+    checkInRows,
+    dayBoundary: context.dayBoundary,
+  });
+}
+
+/**
+ * 情境内：未完成在前、已完成沉底；组内稳定按 id。
+ * 情境间：按 contextSortOrder / 标题（不再使用标签权重）。
+ */
+function sortHabitsGridSections(
+  sections: HabitsGridSection[],
+  contextSortOrderById: Map<string, number>,
+): HabitsGridSection[] {
+  const done = (item: HabitsGridItem) => Boolean(item.displayCompleted);
+  const sorted = sections.map((sec) => ({
+    ...sec,
+    items: [...sec.items].sort((a, b) => {
+      const da = done(a);
+      const db = done(b);
+      if (da !== db) return da ? 1 : -1;
+      return a.id.localeCompare(b.id);
+    }),
+  }));
+  sorted.sort((a, b) => {
+    const orderA = contextSortOrderById.get(a.id) ?? 1_000_000;
+    const orderB = contextSortOrderById.get(b.id) ?? 1_000_000;
+    if (orderA !== orderB) return orderA - orderB;
+    return a.title.localeCompare(b.title, 'zh');
+  });
+  return sorted;
+}
+
+/**
+ * Phase 2：默认 SQL v2 + 短 TTL 缓存；`HABITS_GRID_SQL_V2=false` 回 legacy。
+ * agent snapshot 与路由共用本入口，避免双实现漂移。
+ */
+export async function getHabitsGrid(params: TasksBootstrapParams): Promise<HabitsGridResult> {
+  const context = resolveTasksBootstrapContext(params);
+  const key = habitsGridCacheKey({
+    logicalToday: context.logicalToday,
+    hour: context.dayBoundary.hour,
+    minute: context.dayBoundary.minute,
+  });
+  const { value } = await cachedGetOrSet(
+    key,
+    () =>
+      tasksPageConfig.habitsGridSqlV2
+        ? getHabitsGridSqlV2(params)
+        : getHabitsGridLegacy(params),
+    habitsGridCacheOpts(),
+  );
+  return value;
 }

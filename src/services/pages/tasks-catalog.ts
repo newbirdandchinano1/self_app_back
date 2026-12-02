@@ -174,6 +174,13 @@ function assertCatalogIntegrity(payload: TasksCatalogResult, mode: 'full' | 'del
   }
 }
 
+/**
+ * Phase 2 catalog 巩固：
+ * - full / delta 均保持行完整（APP SQLite 灌库依赖列齐全）；禁止擅自删字段。
+ * - full 的 tablesVersion.count 必须与行数一致（assertCatalogIntegrity）。
+ * - 因此不能在 SQL 层滤掉 archived/tombstone 而不改 count 语义；增量靠 updatedSince。
+ * - delta 不走缓存（见 getTasksCatalog）。
+ */
 async function loadTasksCatalogUncached(params: TasksCatalogParams): Promise<TasksCatalogResult> {
   await ensureInboxCatalogSeed();
 
@@ -194,6 +201,7 @@ async function loadTasksCatalogUncached(params: TasksCatalogParams): Promise<Tas
     meta: {
       serverTime: new Date().toISOString(),
       syncMode: isDelta ? 'delta' : 'full',
+      // full / delta 本接口一次返回即完整；客户端据此结束增量会话
       catalogComplete: true,
       tablesVersion,
     },

@@ -8,6 +8,7 @@ import { memoryCache, type CacheGetOrSetOptions, type CacheHitKind } from './mem
 export const CACHE_TAGS = {
   catalog: 'tasks:catalog',
   heatmap: 'tasks:heatmap',
+  habitsGrid: 'tasks:habits-grid',
   dayBoundary: 'tasks:day-boundary',
   bootstrapV2: 'tasks:bootstrap-v2',
 } as const;
@@ -21,7 +22,15 @@ const TABLE_TO_TAGS: Record<string, TasksCacheTag[]> = {
   tasks: [CACHE_TAGS.bootstrapV2, CACHE_TAGS.heatmap],
   task_execution_events: [CACHE_TAGS.heatmap],
   frog_completion_events: [CACHE_TAGS.heatmap],
-  app_settings: [CACHE_TAGS.dayBoundary, CACHE_TAGS.heatmap, CACHE_TAGS.bootstrapV2],
+  habits: [CACHE_TAGS.habitsGrid, CACHE_TAGS.bootstrapV2],
+  habit_contexts: [CACHE_TAGS.habitsGrid, CACHE_TAGS.bootstrapV2],
+  habit_check_ins: [CACHE_TAGS.habitsGrid, CACHE_TAGS.bootstrapV2],
+  app_settings: [
+    CACHE_TAGS.dayBoundary,
+    CACHE_TAGS.heatmap,
+    CACHE_TAGS.habitsGrid,
+    CACHE_TAGS.bootstrapV2,
+  ],
 };
 
 export function cacheIdentityKey(): string {
@@ -56,6 +65,14 @@ export function bootstrapV2CacheKey(queryFingerprint: string): string {
   return `bootstrap-v2:${cacheIdentityKey()}:${queryFingerprint}`;
 }
 
+export function habitsGridCacheKey(parts: {
+  logicalToday: string;
+  hour: number;
+  minute: number;
+}): string {
+  return `habits-grid:${cacheIdentityKey()}:${parts.logicalToday}:b${parts.hour}:${parts.minute}`;
+}
+
 export function catalogCacheOpts(): CacheGetOrSetOptions {
   return {
     ttlMs: cacheConfig.catalogTtlMs,
@@ -88,6 +105,15 @@ export function bootstrapV2CacheOpts(): CacheGetOrSetOptions {
     ttlMs: cacheConfig.bootstrapV2TtlMs,
     swrMs: cacheConfig.bootstrapV2SwrMs,
     tags: [CACHE_TAGS.bootstrapV2],
+    maxWaitMs: cacheConfig.singleFlightMaxWaitMs,
+  };
+}
+
+export function habitsGridCacheOpts(): CacheGetOrSetOptions {
+  return {
+    ttlMs: cacheConfig.habitsGridTtlMs,
+    swrMs: cacheConfig.habitsGridSwrMs,
+    tags: [CACHE_TAGS.habitsGrid],
     maxWaitMs: cacheConfig.singleFlightMaxWaitMs,
   };
 }
