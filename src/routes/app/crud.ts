@@ -105,6 +105,19 @@ router.post('/data/:table', async (req, res, next) => {
     if ((err as { code?: string }).code === 'ER_NO_REFERENCED_ROW_2') {
       return fail(res, '外键引用不存在，请检查依赖数据是否已先同步', -1, 400);
     }
+    if (
+      (err as { code?: string }).code === 'ER_BAD_NULL_ERROR' ||
+      /Column '.+' cannot be null/i.test(err instanceof Error ? err.message : '')
+    ) {
+      return fail(
+        res,
+        err instanceof Error && /cannot be null/i.test(err.message)
+          ? err.message
+          : '必填字段不能为空，请检查同步数据',
+        -1,
+        400,
+      );
+    }
     next(err);
   }
 });
@@ -142,6 +155,19 @@ async function handleUpdateRecord(
     }
     if ((err as { code?: string }).code === 'ER_NO_REFERENCED_ROW_2') {
       return fail(res, '外键引用不存在，请检查依赖数据是否已先同步', -1, 400);
+    }
+    if (
+      (err as { code?: string }).code === 'ER_BAD_NULL_ERROR' ||
+      /Column '.+' cannot be null/i.test(err instanceof Error ? err.message : '')
+    ) {
+      return fail(
+        res,
+        err instanceof Error && /cannot be null/i.test(err.message)
+          ? err.message
+          : '必填字段不能为空，请检查同步数据',
+        -1,
+        400,
+      );
     }
     next(err);
   }

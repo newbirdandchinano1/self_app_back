@@ -138,7 +138,19 @@ export async function pullSyncChanges(
   }
   const events: SyncChangeEventDto[] = [...folded.values()]
     .map((r): SyncChangeEventDto => {
-      const op: SyncChangeEventDto['op'] = String(r.op) === 'delete' ? 'delete' : 'upsert';
+      let op: SyncChangeEventDto['op'] = String(r.op) === 'delete' ? 'delete' : 'upsert';
+      let row =
+        (rowMap.get(`${String(r.table_name)}||${String(r.record_pk)}`) ??
+          null) as Record<string, unknown> | null;
+      // 历史软删残留：changelog 仍是 upsert，但活行 sync_status=pending_delete → 当 delete 下发
+      if (
+        op === 'upsert' &&
+        row &&
+        String((row as { sync_status?: unknown }).sync_status ?? '') === 'pending_delete'
+      ) {
+        op = 'delete';
+        row = null;
+      }
       return {
         id: Number(r.id),
         table: String(r.table_name),
@@ -148,7 +160,7 @@ export async function pullSyncChanges(
         deviceId: r.device_id == null ? null : String(r.device_id),
         serverRev: r.server_rev == null ? null : Number(r.server_rev),
         mutationId: r.mutation_id == null ? null : String(r.mutation_id),
-        row: (rowMap.get(`${String(r.table_name)}||${String(r.record_pk)}`) ?? null) as Record<string, unknown> | null,
+        row,
       };
     })
     .sort((a, b) => a.id - b.id);

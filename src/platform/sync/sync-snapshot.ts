@@ -57,11 +57,16 @@ export async function pullSnapshotTable(
   const lim = Math.min(Math.max(1, Math.floor(limit || 200)), SNAPSHOT_LIMIT_MAX);
   const pkCol = getPrimaryKey(t as never);
   const params: unknown[] = [];
-  let where = '';
+  const whereParts: string[] = [];
+  // 软删残留不得进入 bootstrap 快照（否则子表 FK 缺父 / 客户端复活已删行）
+  if (!SNAPSHOT_BOOTSTRAP_ONLY_TABLES.has(t)) {
+    whereParts.push(`(sync_status IS NULL OR sync_status != 'pending_delete')`);
+  }
   if (after) {
-    where = `WHERE ${escIdent(pkCol)} > ?`;
+    whereParts.push(`${escIdent(pkCol)} > ?`);
     params.push(after);
   }
+  const where = whereParts.length > 0 ? `WHERE ${whereParts.join(' AND ')}` : '';
   params.push(lim + 1);
   const [rows] = await db.query<RowDataPacket[]>(
     `SELECT * FROM ${escIdent(t)} ${where} ORDER BY ${escIdent(pkCol)} ASC LIMIT ?`,

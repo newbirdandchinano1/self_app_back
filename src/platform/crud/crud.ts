@@ -473,6 +473,17 @@ export async function updateRecord(
     options.adminPanel,
   );
 
+  // 旧客户端曾用 PATCH sync_status=pending_delete「软删」；协议上删除必须硬删 + changelog delete，
+  // 否则活行残留、快照/增量以 upsert 下发，客户端会因缺父行刷屏 skip。
+  if (payload.sync_status === 'pending_delete') {
+    await deleteRecord(table, pkValue, {
+      ...options,
+      mutationId,
+      expectedRev,
+    });
+    return null;
+  }
+
   if (table === 'tasks') {
     let existingProjectId: string | null = null;
     if (!('project_id' in payload)) {
@@ -614,24 +625,57 @@ export async function deleteRecord(
   let deleted = false;
   if (shouldAppendChangeLog(table, pkValue)) {
     deleted = await withSyncTransaction(async (conn) => {
+      const events: ChangeLogEvent[] = [];
+
+      // 删标签时级联硬删关联，避免 tag_links 孤儿 upsert 在客户端缺父行
+      if (table === 'tags') {
+        const [linkRows] = await conn.query<RowDataPacket[]>(
+          `SELECT id FROM tag_links WHERE tag_id = ?`,
+          [pkValue],
+        );
+        for (const link of linkRows ?? []) {
+          const linkId = String((link as { id?: unknown }).id ?? '').trim();
+          if (!linkId) continue;
+          const linkDel = await deleteLiveWithRevision(conn, 'tag_links', linkId, {
+            mutationId,
+            skipOcc: true,
+          });
+          if (linkDel.kind === 'deleted') {
+            events.push({
+              tableName: 'tag_links',
+              recordPk: linkId,
+              op: 'delete',
+              deviceId: options.deviceId,
+              serverRev: linkDel.serverRev,
+              mutationId: linkDel.mutationId,
+            });
+          }
+        }
+      }
+
       const del = await deleteLiveWithRevision(conn, table, pkValue, {
         mutationId,
         expectedRev,
       });
-      if (del.kind === 'already_gone') return true;
-      await appendChangeLog(conn, [
-        {
-          tableName: table,
-          recordPk: pkValue,
-          op: 'delete',
-          deviceId: options.deviceId,
-          serverRev: del.serverRev,
-          mutationId: del.mutationId,
-        },
-      ]);
+      if (del.kind === 'already_gone') {
+        if (events.length > 0) await appendChangeLog(conn, events);
+        return true;
+      }
+      events.push({
+        tableName: table,
+        recordPk: pkValue,
+        op: 'delete',
+        deviceId: options.deviceId,
+        serverRev: del.serverRev,
+        mutationId: del.mutationId,
+      });
+      await appendChangeLog(conn, events);
       return true;
     });
   } else {
+    if (table === 'tags') {
+      await db.query(`DELETE FROM tag_links WHERE tag_id = ?`, [pkValue]);
+    }
     const [result] = await db.query<ResultSetHeader>(deleteSql, [pkValue]);
     deleted = result.affectedRows > 0;
   }

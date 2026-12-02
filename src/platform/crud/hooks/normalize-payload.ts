@@ -20,9 +20,39 @@ import {
   looksLikeDateTimeValue,
   normalizeDbDateTimeForTableStorage,
 } from '../../../utils/logical-day.js';
+import { getColumnLabel } from '../../../config/table-labels.js';
 import { CrudError } from '../crud-error.js';
 import { clampEisenhowerPriority } from '../../../domains/tasks/priority.js';
 import { normalizeLifeRoadPayload } from './life-road-write.js';
+
+/**
+ * DB 侧 NOT NULL 的外键。客户端 sanitize 缺父行时会塞 null，
+ * 若直接写入会触发 ER_BAD_NULL_ERROR → 500，旧客户端还会死循环重试。
+ * create：拒绝；update：从 payload 去掉该字段，保留库内原值。
+ */
+const NOT_NULL_FOREIGN_KEYS: Partial<Record<AllowedTable, readonly string[]>> = {
+  tag_links: ['tag_id'],
+  finance_transactions: ['account_id'],
+  finance_scheduled_expenses: ['account_id'],
+};
+
+function stripOrRejectNullRequiredForeignKeys(
+  table: AllowedTable,
+  payload: Record<string, unknown>,
+  isCreate: boolean,
+): void {
+  const cols = NOT_NULL_FOREIGN_KEYS[table];
+  if (!cols) return;
+  for (const col of cols) {
+    if (!(col in payload)) continue;
+    const value = payload[col];
+    if (value != null && value !== '') continue;
+    if (isCreate) {
+      throw new CrudError(`${getColumnLabel(table, col)} 不能为空`, 400);
+    }
+    delete payload[col];
+  }
+}
 
 export type NormalizeTableMeta = {
   primaryKey: string;
@@ -239,6 +269,8 @@ export async function normalizeWriteData(
   }
 
   normalizeLifeRoadPayload(table, result, isCreate);
+
+  stripOrRejectNullRequiredForeignKeys(table, result, isCreate);
 
   return result;
 }

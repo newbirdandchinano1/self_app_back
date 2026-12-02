@@ -259,18 +259,6 @@ export async function updateWishBoardItem(
     throw await throwTombstoneConflict(db, 'wish_board_items', id);
   }
 
-  const patchingCore =
-    input.title != null ||
-    input.cost_points != null ||
-    Object.prototype.hasOwnProperty.call(input, 'extra_data') ||
-    Object.prototype.hasOwnProperty.call(input, 'redeem_conditions');
-  if (existing.status === 'redeemed' && patchingCore) {
-    throw new WishBoardError('已兑换的心愿不可再改名称、积分或兑换条件', 400, {
-      ok: false,
-      error: '已兑换的心愿不可再改名称、积分或兑换条件',
-    });
-  }
-
   const title =
     input.title !== undefined && input.title != null ? normalizeTitle(input.title) : existing.title;
   const costPoints =
@@ -344,6 +332,25 @@ export async function updateWishBoardItem(
         : typeof existing.extra_data === 'string'
           ? existing.extra_data
           : JSON.stringify(existing.extra_data);
+
+  if (existing.status === 'redeemed') {
+    const existingExtra =
+      existing.extra_data == null
+        ? null
+        : typeof existing.extra_data === 'string'
+          ? existing.extra_data
+          : JSON.stringify(existing.extra_data);
+    const coreChanged =
+      title !== existing.title ||
+      costPoints !== existing.cost_points ||
+      (extraData ?? null) !== (existingExtra ?? null);
+    if (coreChanged) {
+      throw new WishBoardError('已兑换的心愿不可再改名称、积分或兑换条件', 400, {
+        ok: false,
+        error: '已兑换的心愿不可再改名称、积分或兑换条件',
+      });
+    }
+  }
 
   const now = nowUtcMysql();
   await withSyncTransaction(async (conn) => {
