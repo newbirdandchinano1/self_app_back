@@ -66,4 +66,9 @@ export const MIGRATIONS: readonly Migration[] = [
   { id: '028_reminder_tables', up: ensureReminderTables },
   /** 阶段 B0：任务页热点索引（无 user_id；对齐 project_id/parent/status/事件日期） */
   { id: '029_tasks_page_hot_indexes', up: ensureTasksPageHotIndexes },
+  /**
+   * 011 已记账后才补的分钟列 / revision 列：再跑一遍幂等 ensure，
+   * 修复 frog-schedule GET/POST 因缺列落入统一 500「服务器繁忙」。
+   */
+  { id: '030_frog_schedule_columns', up: ensureFrogScheduleTables },
 ];

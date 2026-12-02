@@ -1,9 +1,13 @@
 import { db } from './index.js';
-import { ensureColumn, tableExists } from './schema-helpers.js';
+import { columnExists, ensureColumn, tableExists } from './schema-helpers.js';
+
+const REV_SQL = `BIGINT NOT NULL DEFAULT 1 COMMENT '同步版本，跨删建严格单调'`;
+const MUTATION_SQL = `VARCHAR(36) NULL COMMENT '最近一次 Push 的 mutation_id'`;
 
 /**
  * 幂等：周课程表轴快照 + 占用实例。
  * 对齐 数据库/fix-frog-schedule.sql 与 App 本地 SQLite，部署启动时自动建表。
+ * 亦补齐时间线分钟列与 sync revision 列（011 已跑过的环境靠热路径 / 后续迁移再补）。
  */
 export async function ensureFrogScheduleTables(): Promise<void> {
   if (!(await tableExists('schedule_week_axis_snapshot'))) {
@@ -16,6 +20,8 @@ export async function ensureFrogScheduleTables(): Promise<void> {
         breaks_json TEXT NULL,
         created_at VARCHAR(255) NOT NULL,
         sync_status VARCHAR(64) NOT NULL DEFAULT 'synced',
+        server_rev BIGINT NOT NULL DEFAULT 1,
+        mutation_id VARCHAR(36) NULL,
         PRIMARY KEY (week_start_ymd)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC
     `);
@@ -41,6 +47,8 @@ export async function ensureFrogScheduleTables(): Promise<void> {
         created_at VARCHAR(255) NOT NULL,
         updated_at VARCHAR(255) NOT NULL,
         sync_status VARCHAR(64) NOT NULL DEFAULT 'synced',
+        server_rev BIGINT NOT NULL DEFAULT 1,
+        mutation_id VARCHAR(36) NULL,
         PRIMARY KEY (id),
         KEY idx_schedule_placements_week (week_start_ymd, weekday),
         KEY idx_schedule_placements_subject (subject_kind, subject_id)
@@ -67,6 +75,21 @@ export async function ensureFrogScheduleTables(): Promise<void> {
       'INT NULL DEFAULT NULL COMMENT \'1=全天；NULL=未声明\'',
       { after: 'end_minutes' },
     );
+  }
+
+  // stampLiveUpsert / deleteLiveWithRevision 依赖；013 已跑但表后建时需热补
+  for (const table of ['schedule_week_axis_snapshot', 'schedule_placements'] as const) {
+    if (!(await tableExists(table))) continue;
+    await ensureColumn(table, 'server_rev', REV_SQL, {
+      after: (await columnExists(table, 'updated_at'))
+        ? 'updated_at'
+        : (await columnExists(table, 'sync_status'))
+          ? 'sync_status'
+          : undefined,
+    });
+    await ensureColumn(table, 'mutation_id', MUTATION_SQL, {
+      after: (await columnExists(table, 'server_rev')) ? 'server_rev' : undefined,
+    });
   }
 
   // 加列后刷新 CRUD 列缓存（动态 import，避免与 crud → ensure 循环依赖）

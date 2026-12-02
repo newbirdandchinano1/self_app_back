@@ -513,6 +513,21 @@ export async function getFrogCandidates(
 
 const AXIS_SETTING_KEY = '@selfapp/frog_schedule_axis_v1';
 
+/** 进程内只跑一次：补齐分钟列 / revision 列，避免缺列 → 统一 500 */
+let frogScheduleSchemaReady: Promise<void> | null = null;
+
+async function ensureFrogScheduleSchema(): Promise<void> {
+  if (!frogScheduleSchemaReady) {
+    frogScheduleSchemaReady = import('../../db/ensure-frog-schedule.js')
+      .then(({ ensureFrogScheduleTables }) => ensureFrogScheduleTables())
+      .catch((err) => {
+        frogScheduleSchemaReady = null;
+        throw err;
+      });
+  }
+  await frogScheduleSchemaReady;
+}
+
 export class FrogScheduleError extends Error {
   status: number;
   constructor(message: string, status = 400) {
@@ -671,6 +686,7 @@ export async function getFrogScheduleWeek(params: {
   if (!YMD_RE.test(weekStartYmd)) {
     throw new FrogScheduleError('weekStartYmd 无效');
   }
+  await ensureFrogScheduleSchema();
 
   const logicalToday = params.logicalTodayYmd && YMD_RE.test(params.logicalTodayYmd)
     ? params.logicalTodayYmd
@@ -845,6 +861,7 @@ export async function upsertFrogSchedulePlacement(body: {
   if (!body.id || !YMD_RE.test(body.weekStartYmd)) {
     throw new FrogScheduleError('placement 参数无效');
   }
+  await ensureFrogScheduleSchema();
   const startTouch = body.startMinutes?.present === true;
   const endTouch = body.endMinutes?.present === true;
   const allDayTouch = body.allDay?.present === true;
@@ -944,6 +961,7 @@ export async function deleteFrogSchedulePlacement(
   } = {},
 ) {
   if (!id) throw new FrogScheduleError('id 无效');
+  await ensureFrogScheduleSchema();
   await withSyncTransaction(async (conn) => {
     const del = await deleteLiveWithRevision(conn, 'schedule_placements', id, {
       mutationId: options.mutationId,
