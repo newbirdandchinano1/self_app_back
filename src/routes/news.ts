@@ -1,14 +1,14 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import { newsImportConfig } from '../config/index.js';
-import { verifyToken } from '../services/auth.js';
+import { verifyToken } from '../platform/auth/auth.js';
 import { fail, success } from '../utils/response.js';
 import { createDomainErrorHandler } from '../utils/domain-error-handler.js';
 import {
   importNewsSnapshot,
   NewsImportError,
   purgeTrendRadarOlderThan,
-} from '../services/news-import.js';
+} from '../domains/news/import.js';
 
 /**
  * 服务器同步脚本专用接口。

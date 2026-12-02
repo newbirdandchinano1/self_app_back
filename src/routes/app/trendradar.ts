@@ -8,7 +8,7 @@ import {
   ingestTrendRadarWebhook,
   listTrendRadarNews,
   listTrendRadarReports,
-} from '../../services/trendradar.js';
+} from '../../domains/news/trendradar.js';
 
 /**
  * TrendRadar 热点推送接入。

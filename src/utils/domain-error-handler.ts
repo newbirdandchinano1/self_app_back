@@ -4,7 +4,7 @@
  */
 import type { NextFunction, Response } from 'express';
 import { fail } from './response.js';
-import { isSyncOccConflictError } from '../services/sync-revision.js';
+import { isSyncOccConflictError } from '../platform/sync/sync-revision.js';
 
 type DomainErrorLike = Error & {
   status?: number;

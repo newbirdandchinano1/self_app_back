@@ -2,8 +2,8 @@
  * 任务 Agent 补齐后端：无 DB 纯函数自测
  * 运行：npx tsx scripts/task-agent-backend-selftest.ts
  */
-import { ymdForWeekday } from '../src/services/pages/frog.js';
-import { normalizeTasksDayBoundary } from '../src/services/calendar/logical-day.js';
+import { ymdForWeekday } from '../src/bff/pages/frog/index.js';
+import { normalizeTasksDayBoundary } from '../src/utils/logical-day.js';
 
 let failed = 0;
 

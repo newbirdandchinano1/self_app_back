@@ -7,8 +7,8 @@ import { randomUUID } from 'crypto';
 import type { RowDataPacket } from 'mysql2';
 import { db } from '../src/db/index.js';
 import { ensureSyncChangeLogTable } from '../src/db/ensure-sync-change-log.js';
-import { createRecord, deleteRecord } from '../src/services/crud.js';
-import { pullSyncChanges } from '../src/services/sync-pull.js';
+import { createRecord, deleteRecord } from '../src/platform/crud/crud.js';
+import { pullSyncChanges } from '../src/platform/sync/sync-pull.js';
 
 let passed = 0;
 let failed = 0;

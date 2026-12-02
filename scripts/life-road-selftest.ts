@@ -14,9 +14,9 @@ import {
   getRecord,
   listRecords,
   updateRecord,
-} from '../src/services/crud.js';
-import { isChangeLogTable } from '../src/services/sync-change-log.js';
-import { pullSnapshotTable, getSnapshotCursor0 } from '../src/services/sync-snapshot.js';
+} from '../src/platform/crud/crud.js';
+import { isChangeLogTable } from '../src/platform/sync/sync-change-log.js';
+import { pullSnapshotTable, getSnapshotCursor0 } from '../src/platform/sync/sync-snapshot.js';
 
 let passed = 0;
 let failed = 0;

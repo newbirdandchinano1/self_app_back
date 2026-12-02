@@ -16,13 +16,13 @@ import {
   getFinanceRecentDays,
   getFinanceStats,
   getFinanceTransactions,
-} from '../../services/pages/finance.js';
+} from '../../bff/pages/finance/index.js';
 import {
   FinanceTxnError,
   createFinanceTransaction,
   deleteFinanceTransaction,
   updateFinanceTransaction,
-} from '../../services/finance-transactions.js';
+} from '../../domains/finance/transactions.js';
 import {
   clearFinanceSavingsGoal,
   clearMonthBudgetSetting,
@@ -31,7 +31,7 @@ import {
   setBudgetRefreshDay,
   upsertFinanceSavingsGoal,
   upsertMonthBudgetSetting,
-} from '../../services/finance-budget.js';
+} from '../../domains/finance/budget.js';
 
 /**
  * 财务 Tab / 财务子页专用接口。

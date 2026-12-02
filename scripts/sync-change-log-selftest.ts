@@ -9,11 +9,11 @@ import { randomUUID } from 'crypto';
 import type { RowDataPacket } from 'mysql2';
 import { db } from '../src/db/index.js';
 import { ensureSyncChangeLogTable } from '../src/db/ensure-sync-change-log.js';
-import { createRecord, deleteRecord, updateRecord } from '../src/services/crud.js';
+import { createRecord, deleteRecord, updateRecord } from '../src/platform/crud/crud.js';
 import {
   appendChangeLog,
   withSyncTransaction,
-} from '../src/services/sync-change-log.js';
+} from '../src/platform/sync/sync-change-log.js';
 
 let passed = 0;
 let failed = 0;

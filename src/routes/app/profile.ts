@@ -8,14 +8,14 @@ import {
   getProfileRecipes,
   getProfilePoints,
   getProfileWishBoard,
-} from '../../services/pages/profile.js';
+} from '../../bff/pages/profile.js';
 import {
   ProfilePrefsError,
   getDietaryPrefs,
   putDietaryPrefs,
   updateWorkoutDays,
-} from '../../services/profile-prefs.js';
-import { getAgentProfileSnapshot } from '../../services/agent/snapshot-profile.js';
+} from '../../domains/profile/prefs.js';
+import { getAgentProfileSnapshot } from '../../platform/agent-snapshots/snapshot-profile.js';
 
 /**
  * 「我的」Tab / 画像子页专用接口。

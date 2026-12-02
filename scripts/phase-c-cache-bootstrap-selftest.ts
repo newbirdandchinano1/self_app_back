@@ -16,8 +16,8 @@ import {
   TASKS_BOOTSTRAP_V2_VERSION,
   assertBootstrapV2Enabled,
   fingerprintBootstrapV2Query,
-} from '../src/services/pages/tasks-bootstrap-v2.js';
-import { TasksBootstrapError } from '../src/services/pages/tasks-bootstrap.js';
+} from '../src/bff/pages/tasks-bootstrap-v2.js';
+import { TasksBootstrapError } from '../src/bff/pages/tasks-bootstrap/index.js';
 
 function section(name: string) {
   console.log(`\n== ${name} ==`);

@@ -8,7 +8,7 @@ import {
   mapPlacementMinutesFromDbRow,
   parseOptionalNullableInt,
   parsePlacementMinuteFields,
-} from '../src/services/pages/frog-placement-minutes.ts';
+} from '../src/bff/pages/frog-placement-minutes.js';
 
 // 旧客户端：不传分钟键 → present=false（UPDATE 不覆盖）
 {

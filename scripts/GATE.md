@@ -1,55 +1,91 @@
 # 后端关键路径门禁
 
-分层映射：[`../BACKEND_LAYERS.md`](../BACKEND_LAYERS.md)。  
-改造总方案：[`../../后端架构与改造方案.md`](../../后端架构与改造方案.md)。  
-神文件账本：[`../改后端屎山账本.md`](../改后端屎山账本.md)。
+写功能落点 / 会话协议：[`../VIBECODING.md`](../VIBECODING.md)。  
+分层映射（**现行权威**，含阶段 6 边界收敛）：[`../BACKEND_LAYERS.md`](../BACKEND_LAYERS.md)。  
+改造总方案（§0–§1 **已归档**；§7 = 阶段 6 摘要）：[`../../后端架构与改造方案.md`](../../后端架构与改造方案.md)。  
+神文件账本：[`../改后端屎山账本.md`](../改后端屎山账本.md)。  
+启动 ensure 对照：[`../src/db/STARTUP_ENSURE.md`](../src/db/STARTUP_ENSURE.md)。
 
-一键跑（合并 / 宣称阶段完成前必绿）：
+## 一键门禁
 
 ```bash
-npm run test:gate:p0
+npm run test:gate:p0   # 不依赖 MySQL：分层/体量/禁写/热路径 ensure/分池/财务·任务纯函数
+npm run test:gate:p1   # 需 MySQL + .env：sync helper + ChangeLog 写路径 + dedicated-write
 ```
 
-`test:gate:p0` = **`check:layers`** → **`check:file-size`**。  
-分层与体量先拦；违例不进后续域 selftest。
+`test:gate:p0` = **`check:layers`** → **`check:file-size`** → **`check:generic-write`** → **`check:hotpath-ensure`** → **`audit:phase-5`** → **`test:finance-page`** → **`test:tasks-page`**。
+
+`test:gate:p1` = **`test:sync-write-helpers`** → **`test:sync-phase4`** → **`test:dedicated-write`**。
+
+合并 / 宣称阶段完成：`p0` 必绿；触及 sync / 专用写 / ChangeLog 时另跑 `p1`。
 
 单独跑：
 
 | 命令 | 覆盖 |
 | --- | --- |
-| `npm run check:layers` | routes↛db、services/domains↛routes（见 BACKEND_LAYERS） |
-| `npm run check:file-size` | `src/**/*.ts`：soft 800 告警 / hard 1500 失败；债见 `file-size-allowlist.json` |
+| `npm run check:layers` | routes↛db、domains↛bff、domains/bff/platform↛routes、禁止重建 `src/services/` || `npm run check:file-size` | soft 800 / hard 1500；债见 `file-size-allowlist.json` |
+| `npm run check:generic-write` | FORBIDDEN ∪ ALLOWED 无缺口/无重叠 |
+| `npm run check:hotpath-ensure` | 热路径无 ENSURE / schema ensure / 启动 seed |
+| `npm run audit:phase-5` | concurrency 分池登记与 knobs |
 
 ---
 
 ## 改哪类文件必跑哪条 gate
 
-按**改动路径**选最小必跑集；拿不准或跨多域 → 直接 `npm run test:gate:p0`，并按触及域补 selftest。
+按**改动路径**选最小必跑集；拿不准或跨多域 → 直接 `npm run test:gate:p0`，触及写/同步再补 `p1`。
 
 | 改动类别（路径 / 主题） | 开发中优先 | 合并前另补 |
 | --- | --- | --- |
 | 跨层 import、`BACKEND_LAYERS.md`、layer allowlist | `check:layers` | `test:gate:p0` |
 | 往 `src/**` 加代码、拆胖文件、改 `file-size-allowlist` | `check:file-size` | `test:gate:p0` |
 | `src/routes/**` | `check:layers` | 触及业务再补对应 selftest |
-| `src/services/sync-*.ts`、同步协议 / ChangeLog / SSE | `test:sync-phase1` + `test:sync-pull` | 必要时 `test:sync-phase4` / `test:sync-sse` |
-| `src/services/crud.ts`、`config/tables.ts`（白名单 / 禁写表） | `test:dedicated-write` + `check:layers` | `test:sync-pull` |
-| `src/services/wardrobe.ts` 及将来 `domains/wardrobe` | `test:dedicated-write` | sync 冒烟 + 衣橱手测 |
-| `src/services/wish-board.ts` / `points.ts` | `test:dedicated-write` | 心愿 / 积分手测 |
-| `src/services/pages/finance.ts`、财务写路径 | `test:finance-page` | — |
-| `src/services/pages/tasks-*`、`calendar/**`、frog | `test:tasks-page` | `test:phase-b` / `test:phase-c`（若动 bootstrap/cache） |
-| `src/services/pages/**`（其它 BFF）、将来 `bff/**` | 对应页 selftest；无则手测 | `check:file-size` |
-| `src/db/**` migrations / ensure-* | 相关域 selftest + 启动冒烟 | — |
-| `src/middlewares/**`、concurrency / metrics | `test:phase-e-gate`（若动分池） | — |
-| 一次改动跨 ≥2 域，或 sync + 任一业务域 | `test:gate:p0` + 相关 selftest | 不要只跑单域就宣称完成 |
+| `src/platform/sync/**`、同步协议 / ChangeLog / SSE | `test:sync-write-helpers` + `test:sync-phase1` + `test:sync-pull` | `test:gate:p1`；必要时 `test:sync-sse` |
+| `src/platform/crud/**`、`config/tables.ts` | `check:generic-write` + `test:dedicated-write` + `check:layers` | `test:sync-pull` |
+| `src/domains/wardrobe/**` | `test:dedicated-write` | sync 冒烟 + 衣橱手测 |
+| `src/domains/wish/**` / `src/domains/points/**` | `test:dedicated-write`（含兑换 ChangeLog） | 心愿 / 积分手测 |
+| `src/bff/pages/finance/**`、`src/domains/finance/**` | `test:finance-page` | 写路径：`test:dedicated-write` / `test:sync-phase4` |
+| `src/bff/pages/tasks-*`、`bff/calendar/**`、frog / `domains/tasks/**` | `test:tasks-page` | `test:phase-b` / `test:phase-c`（若动 bootstrap/cache） |
+| `src/bff/**`（其它页聚合） | 对应页 selftest；无则手测 | `check:file-size` |
+| `src/db/**` migrations / ensure-* | `check:hotpath-ensure` + 相关域 selftest + 启动冒烟 | 更新 `STARTUP_ENSURE.md` |
+| `src/middlewares/**`、concurrency / metrics | `audit:phase-5` | — |
+| 一次改动跨 ≥2 域，或 sync + 任一业务域 | `test:gate:p0` + `test:gate:p1` | 不要只跑单域就宣称完成 |
 
 速查：
 
 - 分层 / routes 直连 db → `check:layers`
-- 单文件行数 / 防继续胀 → `check:file-size`
-- 禁写表 / 专用写 → `test:dedicated-write`
-- 同步协议 → `test:sync-*`
-- 财务页 BFF → `test:finance-page`
-- 任务页 BFF → `test:tasks-page`
+- 单文件行数 → `check:file-size`
+- 禁写表 / 通用写策略 → `check:generic-write` + `test:dedicated-write`
+- 热路径建表回潮 → `check:hotpath-ensure`
+- 同步协议 → `test:sync-*` / `test:gate:p1`
+- 财务页 BFF 纯函数 → `test:finance-page`
+- 任务页 BFF 纯函数 → `test:tasks-page`
+
+---
+
+## 域 selftest 覆盖矩阵（阶段 5.1）
+
+每域至少：**1 条写路径（含 ChangeLog）** + **1 条读路径**。
+
+| 域 | 写 + ChangeLog | 读 |
+|----|----------------|----|
+| platform/sync | `test:sync-write-helpers`、`test:sync-phase4` | `test:sync-pull` |
+| wish | `test:dedicated-write`（CRUD + redeem） | `listActiveWishBoardItems` / `getWishBoardItem`（同脚本） |
+| points | redeem / grant 路径（`dedicated-write`） | wallet ChangeLog 断言 |
+| health | `dedicated-write` + `sync-phase4` | `getIntake`（同脚本） |
+| finance | `dedicated-write` + `sync-phase4` | `test:finance-page`（口径纯函数） |
+| wardrobe | `dedicated-write`（单品 CRUD） | `getItemDetail` / `listItems` |
+| tasks / frog / calendar | 任务写经 sync helper / life-road；页聚合无隐式写 | `test:tasks-page` |
+| memos | `test:sync-phase4` | phase4 删除后 log |
+| life-road | `test:life-road` | 同脚本 |
+
+纯函数（ymd / format / 校验）继续用脚本自测（`finance-page` / `tasks-page` / `logical-day`）；**暂不引入 Vitest**（可选，未阻塞阶段 5）。
+
+---
+
+## 观测（阶段 5.3）
+
+- 并发分池：`classifyConcurrencyPool`；新 BFF 重接口登记后跑 `audit:phase-5`。
+- Sync 指标：`GET /health` · `GET /api/app/sync/stats` → `sseOnline` + `metrics`（含 `changeLogAppendEvents`、SSE 连接计数）。
 
 ---
 
@@ -58,7 +94,8 @@ npm run test:gate:p0
 | 场景 | 门槛 |
 | --- | --- |
 | 架构改造 PR / 合并进主线 | **`npm run test:gate:p0` 必须 PASS** |
-| 宣称完成改造方案某一阶段 | 本阶段文档完成标准 + `test:gate:p0`；触及 sync/页聚合再加对应 selftest |
+| 宣称完成改造方案某一阶段 | 本阶段文档完成标准 + `p0`；触及 sync/专用写另加 `p1` |
+| 阶段 6（边界收敛：迁 logical-day / 解 frog 等） | `BACKEND_LAYERS.md` §阶段 6 完成标准 + `p0`；动 sync 另加 `p1` |
 | 仅文档 / 纯注释、不动 `src/**` 运行时路径 | 可免 gate；改 BACKEND_LAYERS / GATE 后目检链接有效 |
 
 执行约定：

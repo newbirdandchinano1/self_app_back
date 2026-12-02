@@ -1,0 +1,5 @@
+{
+  "generatedAt": "2026-12-02T00:00:00.000Z",
+  "note": "仅 kind=temp + plan；修好后删条目。阶段 0 基线：routes↛db、services↛routes 实测 0 违例，entries 应保持为空。",
+  "entries": []
+}

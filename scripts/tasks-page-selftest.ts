@@ -9,18 +9,18 @@ import {
   isFrogAssignedOn,
   isStandaloneTodoInTasksPageList,
   type HabitsGridItem,
-} from '../src/services/calendar/aggregation.js';
-import type { CalendarTaskRow } from '../src/services/calendar/types.js';
+} from '../src/bff/calendar/aggregation/index.js';
+import type { CalendarTaskRow } from '../src/bff/calendar/types.js';
 import {
   INBOX_PROJECT_CATEGORY_ID,
   normalizeCatalogCategoryId,
-} from '../src/services/pages/tasks-catalog.js';
+} from '../src/domains/tasks/catalog.js';
 import {
   excludeTodosAlreadyCountedAsFrogs,
   filterNetCompletedEvents,
-} from '../src/services/calendar/net-completion.js';
-import { aggregateFrogEvents } from '../src/services/pages/tasks-overview.js';
-import { resolveTaskViewPagination, matchesMatrixWeekScheduleWindow } from '../src/services/pages/tasks-bootstrap.js';
+} from '../src/bff/calendar/net-completion.js';
+import { aggregateFrogEvents } from '../src/bff/pages/tasks-overview/index.js';
+import { resolveTaskViewPagination, matchesMatrixWeekScheduleWindow } from '../src/bff/pages/tasks-bootstrap/index.js';
 
 function assert(cond: boolean, msg: string): void {
   if (!cond) throw new Error(msg);

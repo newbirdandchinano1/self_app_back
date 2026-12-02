@@ -28,15 +28,15 @@ import {
 import {
   excludeTodosAlreadyCountedAsFrogs,
   filterNetCompletedEvents,
-} from '../src/services/calendar/net-completion.js';
-import { resolveHeatmapEventCreatedAtBounds } from '../src/services/calendar/heatmap-range.js';
-import { aggregateFrogEvents } from '../src/services/pages/tasks-overview.js';
+} from '../src/bff/calendar/net-completion.js';
+import { resolveHeatmapEventCreatedAtBounds } from '../src/bff/calendar/heatmap-range.js';
+import { aggregateFrogEvents } from '../src/bff/pages/tasks-overview/index.js';
 import {
   isDangerousTasksBootstrapInclude,
   parseTasksBootstrapInclude,
   resolveHabitsGridCheckInStartYmd,
   resolveTaskViewPagination,
-} from '../src/services/pages/tasks-bootstrap.js';
+} from '../src/bff/pages/tasks-bootstrap/index.js';
 
 /** 与前端 PAGE_API_TIMEOUTS_MS 对齐（Phase 1：统一 12s；禁止仅后端限流） */
 const FRONTEND_TIMEOUT_CONTRACT_MS = {

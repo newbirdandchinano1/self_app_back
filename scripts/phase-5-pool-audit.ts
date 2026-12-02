@@ -113,6 +113,30 @@ const ROUTE_CASES: Array<{
     originalUrl: '/api/app/pages/tasks/frog-assign',
     expect: 'write',
   },
+  {
+    label: 'finance home BFF',
+    path: '/pages/finance/home',
+    originalUrl: '/api/app/pages/finance/home',
+    expect: 'page',
+  },
+  {
+    label: 'finance stats BFF',
+    path: '/pages/finance/stats',
+    originalUrl: '/api/app/pages/finance/stats',
+    expect: 'page',
+  },
+  {
+    label: 'calendar day summaries',
+    path: '/calendar/day-summaries',
+    originalUrl: '/api/app/calendar/day-summaries',
+    expect: 'page',
+  },
+  {
+    label: 'wardrobe bootstrap',
+    path: '/wardrobe/bootstrap',
+    originalUrl: '/api/app/wardrobe/bootstrap',
+    expect: 'page',
+  },
 ];
 
 section('分池开关与当前默认（Phase 5）');

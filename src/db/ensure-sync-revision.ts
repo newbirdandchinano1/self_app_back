@@ -1,6 +1,6 @@
 import { db } from './index.js';
 import { columnExists, ensureColumn, indexExists, tableExists } from './schema-helpers.js';
-import { SYNC_CHANGE_LOG_TABLES } from '../services/sync-change-log.js';
+import { SYNC_CHANGE_LOG_TABLES } from '../platform/sync/sync-change-log.js';
 
 const REV_SQL = `BIGINT NOT NULL DEFAULT 1 COMMENT '同步版本，跨删建严格单调'`;
 const MUTATION_SQL = `VARCHAR(36) NULL COMMENT '最近一次 Push 的 mutation_id'`;

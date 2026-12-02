@@ -8,8 +8,8 @@ import type { RowDataPacket } from 'mysql2';
 import { db } from '../src/db/index.js';
 import { ensureSyncChangeLogTable } from '../src/db/ensure-sync-change-log.js';
 import { ensureSyncRevisionSchema } from '../src/db/ensure-sync-revision.js';
-import { createRecord, deleteRecord, updateRecord } from '../src/services/crud.js';
-import { nextServerRev, SyncOccConflictError } from '../src/services/sync-revision.js';
+import { createRecord, deleteRecord, updateRecord } from '../src/platform/crud/crud.js';
+import { nextServerRev, SyncOccConflictError } from '../src/platform/sync/sync-revision.js';
 
 let passed = 0;
 let failed = 0;

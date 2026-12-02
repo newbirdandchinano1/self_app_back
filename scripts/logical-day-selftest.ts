@@ -6,9 +6,9 @@ import {
   getLogicalYmdFromCreatedAt,
   formatDbDateTimeForApi,
   formatRecordDateTimesForApi,
-} from '../src/services/calendar/logical-day.js';
-import { resolveHeatmapEventCreatedAtBounds } from '../src/services/calendar/heatmap-range.js';
-import { filterNetCompletedEvents } from '../src/services/calendar/net-completion.js';
+} from '../src/utils/logical-day.js';
+import { resolveHeatmapEventCreatedAtBounds } from '../src/bff/calendar/heatmap-range.js';
+import { filterNetCompletedEvents } from '../src/bff/calendar/net-completion.js';
 
 type Case = {
   name: string;

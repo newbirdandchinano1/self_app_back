@@ -1,0 +1,7 @@
+{
+  "generatedAt": "2026-12-02T00:00:00.000Z",
+  "soft": 800,
+  "hard": 1500,
+  "note": "存量 ≥soft 进 allowlist 且 lines≤maxLines；降至 soft 以下后删条目。禁止无 plan 上调 maxLines。刷新骨架：node scripts/check-file-size.mjs --write-allowlist",
+  "entries": []
+}

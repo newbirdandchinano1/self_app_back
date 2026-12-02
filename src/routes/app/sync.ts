@@ -2,15 +2,15 @@ import { Router } from 'express';
 import { requireAuth } from '../../middlewares/auth.js';
 import { createRateLimitMiddleware } from '../../middlewares/rate-limit.js';
 import { success, fail } from '../../utils/response.js';
-import { pullSyncChanges } from '../../services/sync-pull.js';
-import { resolveDeviceIdFromHeader, DEFAULT_SYNC_USER_ID } from '../../services/sync-change-log.js';
+import { pullSyncChanges } from '../../platform/sync/sync-pull.js';
+import { resolveDeviceIdFromHeader, DEFAULT_SYNC_USER_ID } from '../../platform/sync/sync-change-log.js';
 import {
   registerSyncSseConnection,
   unregisterSyncSseConnection,
   startSyncSseHeartbeat,
   getSyncSseStats,
-} from '../../services/sync-sse-hub.js';
-import { getSyncMetricsSnapshot, syncMetricInc } from '../../services/sync-metrics.js';
+} from '../../platform/sync/sync-sse-hub.js';
+import { getSyncMetricsSnapshot, syncMetricInc } from '../../platform/sync/sync-metrics.js';
 import { syncConfig } from '../../config/index.js';
 
 const router = Router();
@@ -78,7 +78,7 @@ router.get(
  */
 router.get('/snapshot-meta', async (_req, res, next) => {
   try {
-    const { getSnapshotCursor0 } = await import('../../services/sync-snapshot.js');
+    const { getSnapshotCursor0 } = await import('../../platform/sync/sync-snapshot.js');
     success(res, { syncCursor: await getSnapshotCursor0(), serverTime: new Date().toISOString() });
   } catch (err) {
     next(err);
@@ -92,12 +92,12 @@ router.get('/snapshot-meta', async (_req, res, next) => {
  */
 router.get('/snapshot', async (req, res, next) => {
   try {
-    const { pullSnapshotTable } = await import('../../services/sync-snapshot.js');
+    const { pullSnapshotTable } = await import('../../platform/sync/sync-snapshot.js');
     const table = String(req.query.table ?? '');
     const after = req.query.after == null || req.query.after === '' ? null : String(req.query.after);
     const limit = Number(req.query.limit ?? 200);
     const cursor0 = Number(req.query.cursor0 ?? NaN);
-    const { getSnapshotCursor0 } = await import('../../services/sync-snapshot.js');
+    const { getSnapshotCursor0 } = await import('../../platform/sync/sync-snapshot.js');
     const c0 = Number.isFinite(cursor0) && cursor0 >= 0 ? Math.floor(cursor0) : await getSnapshotCursor0();
     const data = await pullSnapshotTable(table, after, limit, c0);
     success(res, data);

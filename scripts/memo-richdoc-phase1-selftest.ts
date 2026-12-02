@@ -13,7 +13,7 @@ import {
   createMemo,
   deleteMemo,
   updateMemo,
-} from '../src/services/memos.js';
+} from '../src/domains/memos/memos.js';
 
 let passed = 0;
 let failed = 0;

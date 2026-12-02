@@ -18,7 +18,7 @@ import {
   resolveStatsGranularity,
   shouldExcludeFromNetWorth,
   ymdFromParts,
-} from '../src/services/pages/finance.js';
+} from '../src/bff/pages/finance/index.js';
 
 let passed = 0;
 let failed = 0;

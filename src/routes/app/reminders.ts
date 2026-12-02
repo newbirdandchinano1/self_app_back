@@ -5,18 +5,18 @@ import { createDomainErrorHandler } from '../../utils/domain-error-handler.js';
 import {
   DevicePushTokenError,
   upsertDevicePushToken,
-} from '../../services/device-push-tokens.js';
+} from '../../platform/reminders/device-push-tokens.js';
 import {
   ReminderJobsError,
   putReminderJobs,
-} from '../../services/reminder-jobs.js';
+} from '../../platform/reminders/jobs.js';
 import {
   ReminderInboxError,
   listReminderInbox,
   markAllReminderInboxRead,
   markReminderInboxRead,
-} from '../../services/reminder-inbox.js';
-import { DEFAULT_SYNC_USER_ID } from '../../services/sync-change-log.js';
+} from '../../platform/reminders/inbox.js';
+import { DEFAULT_SYNC_USER_ID } from '../../platform/sync/sync-change-log.js';
 
 /**
  * 服务端提醒：push token / jobs / inbox。

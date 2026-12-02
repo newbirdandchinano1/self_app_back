@@ -14,24 +14,24 @@ import {
   updateRecord,
   deleteRecord,
   getRecord,
-} from '../src/services/crud.js';
-import { pullSyncChanges } from '../src/services/sync-pull.js';
+} from '../src/platform/crud/crud.js';
+import { pullSyncChanges } from '../src/platform/sync/sync-pull.js';
 import {
   purgeSyncChangeLog,
   stopSyncChangeLogCleanupSchedulerForTests,
-} from '../src/services/sync-change-log-cleanup.js';
+} from '../src/platform/sync/sync-change-log-cleanup.js';
 import {
   appendChangeLog,
   withSyncTransaction,
   DEFAULT_SYNC_USER_ID,
-} from '../src/services/sync-change-log.js';
+} from '../src/platform/sync/sync-change-log.js';
 import {
   registerSyncSseConnection,
   unregisterSyncSseConnection,
   getSyncSseStats,
   countSyncSseConnections,
   resetSyncSseHubForTests,
-} from '../src/services/sync-sse-hub.js';
+} from '../src/platform/sync/sync-sse-hub.js';
 import { SlidingWindowRateLimiter } from '../src/utils/rate-limiter.js';
 import { EventEmitter } from 'events';
 

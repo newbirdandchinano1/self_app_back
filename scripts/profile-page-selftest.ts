@@ -6,16 +6,16 @@
  */
 import '../src/bootstrap/timezone.js';
 import { db } from '../src/db/index.js';
-import { listMemos, listTagLinks, listTags } from '../src/services/memos.js';
+import { listMemos, listTagLinks, listTags } from '../src/domains/memos/memos.js';
 import {
   getProfileMemoList,
   getProfilePoints,
   getProfileRecipes,
   getProfileWishBoard,
-} from '../src/services/pages/profile.js';
-import { getOrCreateDefaultWallet, listPointsLedgerRows } from '../src/services/points.js';
-import { listAllRecipeItems, listRecipeCategories } from '../src/services/recipes.js';
-import { listActiveWishBoardItems } from '../src/services/wish-board.js';
+} from '../src/bff/pages/profile.js';
+import { getOrCreateDefaultWallet, listPointsLedgerRows } from '../src/domains/points/points.js';
+import { listAllRecipeItems, listRecipeCategories } from '../src/domains/recipes/recipes.js';
+import { listActiveWishBoardItems } from '../src/domains/wish/index.js';
 
 let passed = 0;
 let failed = 0;

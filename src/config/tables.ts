@@ -354,6 +354,72 @@ export function requiresClientId(table: AllowedTable): boolean {
 }
 
 /**
+ * 通用写策略（阶段 4）：
+ * - **新表默认**进 `GENERIC_WRITE_FORBIDDEN_TABLES`（须专用 command）。
+ * - 例外须同时登记 `GENERIC_WRITE_ALLOWED_TABLES`，并在 PR 说明「无级联 / 或 B 过渡+域钩子」。
+ * - 分类：A 低风险可留 crud；B 有级联/校验但仍走同步推送通用写（钩子只经 domains public）；C 只读遗留。
+ */
+export type GenericWriteAllowClass = 'A' | 'B' | 'C';
+
+/**
+ * 仍允许经 `/api/data` 通用写的表白名单（显式登记）。
+ * 键须 ∈ ALLOWED_TABLES；与 FORBIDDEN 互斥；门禁 `check:generic-write` 校验覆盖。
+ */
+export const GENERIC_WRITE_ALLOWED_TABLES = {
+  // —— A 纯配置 / 低风险实体 ——
+  admin_users: 'A',
+  app_meta: 'A',
+  app_settings: 'A',
+  cash_flow_expense_lines: 'A',
+  cash_flow_holdings: 'A',
+  cash_flow_incomes: 'A',
+  cash_flow_profile: 'A',
+  daily_review_journal: 'A',
+  finance_account_types: 'A',
+  finance_accounts: 'A',
+  finance_flow_categories: 'A',
+  finance_scheduled_expenses: 'A',
+  frog_completion_events: 'A',
+  habit_check_ins: 'A',
+  habit_contexts: 'A',
+  habits: 'A',
+  health_daily_targets: 'A',
+  monthly_review_journal: 'A',
+  project_categories: 'A',
+  project_completion_logs: 'A',
+  review_columns: 'A',
+  review_dimensions: 'A',
+  savings_plan_deposits: 'A',
+  savings_plans: 'A',
+  tag_links: 'A',
+  tags: 'A',
+  task_categories: 'A',
+  task_execution_events: 'A',
+  task_items: 'A',
+  users: 'A',
+  weekly_review_journal: 'A',
+  // —— B 过渡：同步推送仍走通用写；级联/校验经 domains public（见 platform/crud 账） ——
+  life_bets: 'B',
+  life_directions: 'B',
+  life_road_nodes: 'B',
+  projects: 'B',
+  tasks: 'B',
+  // —— C 遗留只读语义（写应被业务拒绝或无意义；仍允许通用写通道但不鼓励） ——
+  // （当前无；memo_dimensions 已进 FORBIDDEN）
+} as const satisfies Partial<Record<AllowedTable, GenericWriteAllowClass>>;
+
+export type GenericWriteAllowedTable = keyof typeof GENERIC_WRITE_ALLOWED_TABLES;
+
+export function isGenericWriteAllowed(table: string): table is GenericWriteAllowedTable {
+  return Object.prototype.hasOwnProperty.call(GENERIC_WRITE_ALLOWED_TABLES, table);
+}
+
+export function getGenericWriteAllowClass(table: string): GenericWriteAllowClass | null {
+  if (!isGenericWriteAllowed(table)) return null;
+  return GENERIC_WRITE_ALLOWED_TABLES[table];
+}
+
+/**
  * 高危表：禁止经 `/api/data/:table` 通用 POST/PUT/PATCH/DELETE。
  * 只允许 GET；写入必须走专用业务接口（事务 / 校验 / 级联）。
  * 管理后台 `x-admin-panel` 同样禁止，避免万能钥匙绕过钱包等逻辑。
@@ -408,4 +474,24 @@ export function formatGenericWriteForbiddenMessage(table: string): string {
     return `表 ${table} 禁止通过通用 CRUD 写入，请使用专用业务接口`;
   }
   return `表 ${table} 禁止通过 /api/data 通用写入，请改用：${hint}`;
+}
+
+/**
+ * 策略覆盖审计：每张 ALLOWED_TABLE 须恰好落在 FORBIDDEN 或 ALLOWED（互斥）。
+ * 供 `scripts/check-generic-write-policy.mjs` 与自测使用。
+ */
+export function auditGenericWritePolicy(): {
+  ok: boolean;
+  missing: AllowedTable[];
+  overlap: AllowedTable[];
+} {
+  const missing: AllowedTable[] = [];
+  const overlap: AllowedTable[] = [];
+  for (const table of ALLOWED_TABLES) {
+    const forbidden = isGenericWriteForbidden(table);
+    const allowed = isGenericWriteAllowed(table);
+    if (forbidden && allowed) overlap.push(table);
+    if (!forbidden && !allowed) missing.push(table);
+  }
+  return { ok: missing.length === 0 && overlap.length === 0, missing, overlap };
 }

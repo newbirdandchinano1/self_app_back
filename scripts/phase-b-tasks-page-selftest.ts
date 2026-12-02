@@ -8,15 +8,15 @@ import { tasksPageConfig } from '../src/config/index.js';
 import {
   excludeTodosAlreadyCountedAsFrogs,
   filterNetCompletedEvents,
-} from '../src/services/calendar/net-completion.js';
-import { resolveHeatmapEventCreatedAtBounds } from '../src/services/calendar/heatmap-range.js';
-import { aggregateFrogEvents } from '../src/services/pages/tasks-overview.js';
+} from '../src/bff/calendar/net-completion.js';
+import { resolveHeatmapEventCreatedAtBounds } from '../src/bff/calendar/heatmap-range.js';
+import { aggregateFrogEvents } from '../src/bff/pages/tasks-overview/index.js';
 import {
   isDangerousTasksBootstrapInclude,
   parseTasksBootstrapInclude,
   resolveHabitsGridCheckInStartYmd,
   resolveTaskViewPagination,
-} from '../src/services/pages/tasks-bootstrap.js';
+} from '../src/bff/pages/tasks-bootstrap/index.js';
 
 function section(name: string) {
   console.log(`\n== ${name} ==`);

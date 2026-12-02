@@ -15,7 +15,7 @@ import {
   updateWishBoardItem,
   updateWishBoardRedeemConditions,
   WishBoardError,
-} from '../../services/wish-board.js';
+} from '../../domains/wish/index.js';
 
 const router = Router();
 

@@ -9,15 +9,15 @@ import {
   listRecords,
   listTableNames,
   updateRecord,
-} from '../../services/crud.js';
+} from '../../platform/crud/crud.js';
 import {
   formatGenericWriteForbiddenMessage,
   isAllowedTable,
   isGenericWriteForbidden,
 } from '../../config/tables.js';
-import { parseListQueryFromRequest } from '../../services/list-query.js';
+import { parseListQueryFromRequest } from '../../platform/crud/list-query.js';
 import { syncWriteOptionsFromReq } from '../../utils/device-id-from-req.js';
-import { isSyncOccConflictError } from '../../services/sync-revision.js';
+import { isSyncOccConflictError } from '../../platform/sync/sync-revision.js';
 
 const router = Router();
 

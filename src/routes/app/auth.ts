@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { success, fail } from '../../utils/response.js';
-import { loginAdmin } from '../../services/auth.js';
+import { loginAdmin } from '../../platform/auth/auth.js';
 import { requireAuth } from '../../middlewares/auth.js';
 
 const router = Router();

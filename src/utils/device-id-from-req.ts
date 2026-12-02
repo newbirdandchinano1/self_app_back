@@ -2,8 +2,8 @@ import type { Request } from 'express';
 import {
   resolveDeviceIdFromHeader,
   type SyncWriteOptions,
-} from '../services/sync-change-log.js';
-import { extractSyncWriteMeta } from '../services/sync-revision.js';
+} from '../platform/sync/sync-change-log.js';
+import { extractSyncWriteMeta } from '../platform/sync/sync-revision.js';
 
 /** 从请求头读取 X-Device-Id（多端同步回声抑制） */
 export function deviceIdFromReq(req: Request): string | null {

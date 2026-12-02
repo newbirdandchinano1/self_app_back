@@ -17,7 +17,7 @@ import {
   listRecipesGroupedByCategory,
   renameRecipeCategory,
   updateRecipe,
-} from '../../services/recipes.js';
+} from '../../domains/recipes/recipes.js';
 import {
   addBasketItem,
   addCookLog,
@@ -38,7 +38,7 @@ import {
   removePlanEntry,
   setShopItemStatus,
   updateCookLogNote,
-} from '../../services/recipe-kitchen.js';
+} from '../../domains/recipes/kitchen/index.js';
 
 const router = Router();
 

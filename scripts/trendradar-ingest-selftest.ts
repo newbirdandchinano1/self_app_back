@@ -8,7 +8,7 @@ import {
   parseTrendRadarMarkdown,
   shanghaiToUtcMysql,
   type ParsedTrendRadar,
-} from '../src/services/trendradar.js';
+} from '../src/domains/news/trendradar.js';
 
 const FIXTURE = `**[第 1/4 批次]**
 

@@ -7,8 +7,8 @@ import {
   listAppInbox,
   markAllAppInboxRead,
   markAppInboxRead,
-} from '../../services/app-inbox.js';
-import { DEFAULT_SYNC_USER_ID } from '../../services/sync-change-log.js';
+} from '../../domains/inbox/app-inbox.js';
+import { DEFAULT_SYNC_USER_ID } from '../../platform/sync/sync-change-log.js';
 
 /**
  * 资讯 / 采集收件箱 API（阶段 F）。

@@ -12,13 +12,13 @@ import {
   getReviewMonthly,
   getReviewWeekMetrics,
   getReviewWeekly,
-} from '../../services/pages/review.js';
-import { getReviewDayFactsSummary } from '../../services/review-facts.js';
+} from '../../bff/pages/review.js';
+import { getReviewDayFactsSummary } from '../../domains/review/facts.js';
 import {
   fillEmptyReviewJournal,
   patchReviewJournalFields,
-} from '../../services/review-journal-write.js';
-import { getReviewSettings, putReviewSettings } from '../../services/review-settings.js';
+} from '../../domains/review/journal-write.js';
+import { getReviewSettings, putReviewSettings } from '../../domains/review/settings.js';
 
 /**
  * 复盘 Tab / 复盘子页专用接口。

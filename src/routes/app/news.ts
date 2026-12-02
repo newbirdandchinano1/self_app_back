@@ -2,12 +2,12 @@ import { Router } from 'express';
 import { requireAuth } from '../../middlewares/auth.js';
 import { success } from '../../utils/response.js';
 import { createDomainErrorHandler } from '../../utils/domain-error-handler.js';
-import { NewsImportError } from '../../services/news-import.js';
+import { NewsImportError } from '../../domains/news/import.js';
 import {
   listLatestNews,
   listNewsDates,
-} from '../../services/news-import.js';
-import { listTrendRadarNews } from '../../services/trendradar.js';
+} from '../../domains/news/import.js';
+import { listTrendRadarNews } from '../../domains/news/trendradar.js';
 
 /**
  * App 热点资讯接口。

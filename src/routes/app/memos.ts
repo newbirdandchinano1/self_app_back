@@ -11,7 +11,7 @@ import {
   getMemoDetail,
   listMemos,
   updateMemo,
-} from '../../services/memos.js';
+} from '../../domains/memos/memos.js';
 
 const router = Router();
 

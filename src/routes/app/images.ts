@@ -11,7 +11,7 @@ import {
   saveStoredImage,
   type SavedStoredImage,
   type StoredImage,
-} from '../../services/stored-images.js';
+} from '../../domains/images/stored-images.js';
 
 /**
  * 统一图片登记 API。

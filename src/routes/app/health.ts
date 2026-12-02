@@ -13,12 +13,12 @@ import {
   listRecentIntakes,
   updateIntake,
   upsertIntakeTargets,
-} from '../../services/health.js';
+} from '../../domains/health/index.js';
 import {
   WeightLogError,
   listWeightLogs,
   upsertWeightLog,
-} from '../../services/weight-logs.js';
+} from '../../domains/health/weight-logs.js';
 
 const router = Router();
 

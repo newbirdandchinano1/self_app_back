@@ -2,19 +2,19 @@ import { Router } from 'express';
 import { requireAuth } from '../../middlewares/auth.js';
 import { success } from '../../utils/response.js';
 import { createDomainErrorHandler } from '../../utils/domain-error-handler.js';
-import { ExternalApiError } from '../../services/external/errors.js';
+import { ExternalApiError } from '../../platform/external/errors.js';
 import {
   getWeatherAir,
   getWeatherDaily,
   getWeatherHourly,
   getWeatherNow,
   getWeatherSummary,
-} from '../../services/external/qweather.js';
+} from '../../platform/external/qweather.js';
 import {
   getHoroscope,
   listHoroscopeSigns,
   parseHoroscopeScopes,
-} from '../../services/external/horoscope.js';
+} from '../../platform/external/horoscope.js';
 
 /**
  * 外部 API 网关（第三方能力统一出口）。

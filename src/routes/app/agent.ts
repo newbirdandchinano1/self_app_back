@@ -5,44 +5,44 @@ import { createDomainErrorHandler } from '../../utils/domain-error-handler.js';
 import {
   FinancePageError,
   getAgentFinanceSnapshot,
-} from '../../services/agent/snapshot-finance.js';
+} from '../../platform/agent-snapshots/snapshot-finance.js';
 import {
   getAgentTasksSnapshot,
   TasksSnapshotError,
-} from '../../services/agent/snapshot-tasks.js';
+} from '../../platform/agent-snapshots/snapshot-tasks.js';
 import {
   getAgentHealthSnapshot,
   HealthError,
-} from '../../services/agent/snapshot-health.js';
+} from '../../platform/agent-snapshots/snapshot-health.js';
 import {
   getAgentMemoSnapshot,
   MemoSnapshotError,
-} from '../../services/agent/snapshot-memo.js';
+} from '../../platform/agent-snapshots/snapshot-memo.js';
 import {
   getAgentReviewSnapshot,
   ReviewSnapshotError,
-} from '../../services/agent/snapshot-review.js';
+} from '../../platform/agent-snapshots/snapshot-review.js';
 import {
   getAgentRecipeSnapshot,
   RecipeSnapshotError,
-} from '../../services/agent/snapshot-recipe.js';
+} from '../../platform/agent-snapshots/snapshot-recipe.js';
 import {
   getAgentWardrobeSnapshot,
   WardrobeSnapshotError,
-} from '../../services/agent/snapshot-wardrobe.js';
+} from '../../platform/agent-snapshots/snapshot-wardrobe.js';
 import {
   getAgentWishSnapshot,
   WishSnapshotError,
-} from '../../services/agent/snapshot-wish.js';
+} from '../../platform/agent-snapshots/snapshot-wish.js';
 import {
   getAgentProfileSnapshot,
   ProfileSnapshotError,
-} from '../../services/agent/snapshot-profile.js';
+} from '../../platform/agent-snapshots/snapshot-profile.js';
 import {
   getAgentLifeRoadSnapshot,
   LifeRoadSnapshotError,
-} from '../../services/agent/snapshot-life-road.js';
-import { FrogAssignError } from '../../services/pages/frog.js';
+} from '../../platform/agent-snapshots/snapshot-life-road.js';
+import { FrogAssignError } from '../../domains/tasks/index.js';
 
 /**
  * Agent 专用只读聚合。

@@ -5,7 +5,7 @@ import {
   deleteHealthIntakeImage,
   saveHealthIntakeImage,
   UploadError,
-} from '../../services/health-intake-upload.js';
+} from '../../domains/health/intake-upload.js';
 
 const router = Router();
 

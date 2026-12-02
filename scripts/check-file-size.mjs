@@ -1,7 +1,7 @@
 /**
  * 后端文件体量门禁：先拦增量、再治存量。
  *
- * 扫描：src/**/*.ts（跳过 *.d.ts）
+ * 扫描：src 下全部 .ts（跳过 .d.ts）
  *   · 不在 allowlist：≥soft(800) 告警；≥hard(1500) 失败
  *   · 在 allowlist：只检查 lines ≤ maxLines；须 kind=temp + 非空 plan（禁 TBD）
  *   · allowlist 条目文件已 < soft → 陈旧，失败（须删条目）

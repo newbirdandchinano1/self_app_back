@@ -9,7 +9,7 @@ import {
   publishSyncSignal,
   countSyncSseConnections,
   resetSyncSseHubForTests,
-} from '../src/services/sync-sse-hub.js';
+} from '../src/platform/sync/sync-sse-hub.js';
 
 let passed = 0;
 let failed = 0;

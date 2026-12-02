@@ -3,6 +3,27 @@
 SelfAPP 业务后端（Express + MySQL）：登录鉴权、业务 CRUD / 页面聚合、增量同步。  
 场景 AI（智谱）已迁至 **selfAPP_AIAgent**，由 App 直连；本服务只提供业务 API 与 Agent 只读快照。
 
+## 架构与门禁
+
+| 文档 | 用途 |
+|------|------|
+| [`../后端架构与改造方案.md`](../后端架构与改造方案.md) | 现状 · 理想分层 · 分阶段改造 |
+| [`BACKEND_LAYERS.md`](./BACKEND_LAYERS.md) | 可执行分层：glob → 层、禁止边、体量阈值 |
+| [`scripts/GATE.md`](./scripts/GATE.md) | 改哪类文件必跑哪条 gate |
+| [`改后端屎山账本.md`](./改后端屎山账本.md) | 神文件基线、表白名单快照、selftest 状态 |
+
+合并前：
+
+```bash
+npm run test:gate:p0   # 分层/体量/禁写/热路径 ensure/分池/finance·tasks 纯函数
+npm run test:gate:p1   # 需 MySQL：sync helper + ChangeLog + dedicated-write
+```
+
+启动 ensure 与 migration 对照：[`src/db/STARTUP_ENSURE.md`](./src/db/STARTUP_ENSURE.md)。  
+Sync 观测：`GET /health`、`GET /api/app/sync/stats`（SSE + `changeLogAppendEvents`）。
+
+同步活行写：**优先** `recordLiveUpsert` / `recordLiveUpserts`（`src/platform/sync/sync-write-helpers.ts`）。未覆盖场景允许 escape（标 `// sync-helper-escape`），禁止无理由复制 stamp+ChangeLog 样板。自测：`npm run test:sync-write-helpers`。
+
 任务 `status` 枚举（`TASK_STATUS_OPTIONS`）：`todo` / `doing` / `blocked` / `done` / `cancelled` / `shelved`，与 App 编辑页状态芯片一致。
 
 **我的道路（年季月）**：migration `021_life_road_nodes` 建 `life_road_nodes`，并为 `projects.life_month_goal_id` 建列；对照 SQL 见 `数据库/fix-life-road-nodes.sql`。旧 `life_bets` 仍在白名单以兼容迁移，新写入走节点表。
@@ -84,6 +105,9 @@ chmod 600 /opt/self_app_back/.env
 ## 目录要点
 
 - `src/routes/app/` — App API（含 `wardrobe.ts`、`trendradar.ts`、`news.ts`）
-- `src/services/` — 业务服务（衣橱：`wardrobe.ts`；热点：`trendradar.ts` / `news-import.ts`）
+- `src/domains/` — 业务域（wardrobe / points / wish / finance / tasks / health / …）
+- `src/bff/` — 只读页聚合与日历读模型（`pages/` · `calendar/`）
+- `src/platform/` — sync · crud · auth · reminders · agent-snapshots · external
+- ~~`src/services/`~~ — 已删除；业务在 `domains` / `bff` / `platform`
 - `src/db/` — 建表 / 迁移辅助（衣橱 9 表：`ensure-wardrobe.ts` / `019_wardrobe` + `020_wardrobe_option_body`；TrendRadar：`ensure-trendradar.ts`）
 - `scripts/trendradar-sync-news.py` — 服务器侧 SQLite → `/api/news/import` 同步脚本

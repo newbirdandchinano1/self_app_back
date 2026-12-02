@@ -42,7 +42,7 @@ import {
   upsertBodyProfile,
   wearItem,
   wearOutfit,
-} from '../../services/wardrobe.js';
+} from '../../domains/wardrobe/index.js';
 
 const router = Router();
 

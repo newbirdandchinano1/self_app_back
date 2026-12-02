@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import { fail } from '../utils/response.js';
-import { verifyToken, type AdminPayload } from '../services/auth.js';
+import { verifyToken, type AdminPayload } from '../platform/auth/auth.js';
 
 declare global {
   namespace Express {

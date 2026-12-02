@@ -10,14 +10,14 @@ import { randomUUID } from 'crypto';
 import type { RowDataPacket } from 'mysql2';
 import { db } from '../src/db/index.js';
 import { ensureSyncChangeLogTable } from '../src/db/ensure-sync-change-log.js';
-import { createFinanceTransaction, deleteFinanceTransaction } from '../src/services/finance-transactions.js';
-import { createIntake, deleteIntake } from '../src/services/health.js';
-import { createMemo, deleteMemo } from '../src/services/memos.js';
+import { createFinanceTransaction, deleteFinanceTransaction } from '../src/domains/finance/transactions.js';
+import { createIntake, deleteIntake } from '../src/domains/health/index.js';
+import { createMemo, deleteMemo } from '../src/domains/memos/memos.js';
 import {
   appendChangeLog,
   isChangeLogTable,
   withSyncTransaction,
-} from '../src/services/sync-change-log.js';
+} from '../src/platform/sync/sync-change-log.js';
 
 let passed = 0;
 let failed = 0;

@@ -4,7 +4,7 @@ import {
   resolveProjectListStatusFilters,
   taskMatchesStatusFilter,
   type TaskRow,
-} from '../src/services/pages/tasks-list.js';
+} from '../src/bff/pages/tasks-list.js';
 
 function assert(cond: boolean, msg: string) {
   if (!cond) throw new Error(msg);

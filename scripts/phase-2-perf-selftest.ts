@@ -17,11 +17,11 @@ import { cacheConfig, tasksPageConfig } from '../src/config/index.js';
 import {
   excludeTodosAlreadyCountedAsFrogs,
   filterNetCompletedEvents,
-} from '../src/services/calendar/net-completion.js';
-import { addDaysToLogicalYmd, getLogicalYmdFromCreatedAt } from '../src/services/calendar/logical-day.js';
-import { mergeHeatmapDayCounts } from '../src/services/pages/completion-heatmap-sql.js';
-import { aggregateFrogEvents } from '../src/services/pages/tasks-overview.js';
-import { resolveHabitsGridCheckInStartYmd } from '../src/services/pages/tasks-bootstrap.js';
+} from '../src/bff/calendar/net-completion.js';
+import { addDaysToLogicalYmd, getLogicalYmdFromCreatedAt } from '../src/utils/logical-day.js';
+import { mergeHeatmapDayCounts } from '../src/bff/pages/completion-heatmap-sql.js';
+import { aggregateFrogEvents } from '../src/bff/pages/tasks-overview/index.js';
+import { resolveHabitsGridCheckInStartYmd } from '../src/bff/pages/tasks-bootstrap/index.js';
 
 function section(name: string) {
   console.log(`\n== ${name} ==`);
@@ -193,7 +193,7 @@ async function main() {
   if (process.env.PHASE2_DB_COMPARE === 'true') {
     section('可选 DB：legacy vs SQL countsByDay');
     const { loadCompletionHeatmapUncachedLegacy, loadCompletionHeatmapUncachedSql } =
-      await import('../src/services/pages/tasks-overview.js');
+      await import('../src/bff/pages/tasks-overview/index.js');
     const params = {
       dayBoundaryHour: 4,
       dayBoundaryMinute: 0,

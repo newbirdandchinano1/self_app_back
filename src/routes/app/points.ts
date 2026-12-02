@@ -10,7 +10,7 @@ import {
   listPointsLedgerHistory,
   PointsError,
   resetPoints,
-} from '../../services/points.js';
+} from '../../domains/points/points.js';
 
 const router = Router();
 

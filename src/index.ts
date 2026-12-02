@@ -7,10 +7,10 @@ import { IMAGES_KNOWN_MODULES, IMAGES_UPLOAD_DIR } from './config/uploads.js';
 import { testConnection } from './db/index.js';
 import { runPendingMigrations } from './db/migrations/index.js';
 import { initAdminTable } from './db/init-admin.js';
-import { ensureInboxCatalogSeed } from './services/pages/tasks-catalog.js';
-import { ensureHealthIntakeUploadDir } from './services/health-intake-upload.js';
-import { startSyncChangeLogCleanupScheduler } from './services/sync-change-log-cleanup.js';
-import { startReminderDispatchScheduler } from './services/reminder-dispatch.js';
+import { ensureInboxCatalogSeed } from './domains/tasks/catalog.js';
+import { ensureHealthIntakeUploadDir } from './domains/health/intake-upload.js';
+import { startSyncChangeLogCleanupScheduler } from './platform/sync/sync-change-log-cleanup.js';
+import { startReminderDispatchScheduler } from './platform/reminders/dispatch.js';
 
 async function waitForDb(maxAttempts = 30, intervalMs = 2000): Promise<void> {
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {

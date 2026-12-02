@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { success } from '../utils/response.js';
-import { countSyncSseConnections } from '../services/sync-sse-hub.js';
-import { getSyncMetricsSnapshot } from '../services/sync-metrics.js';
+import { countSyncSseConnections } from '../platform/sync/sync-sse-hub.js';
+import { getSyncMetricsSnapshot } from '../platform/sync/sync-metrics.js';
 
 const router = Router();
 

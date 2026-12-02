@@ -53,10 +53,15 @@ export function classifyConcurrencyPool(req: Request): ConcurrencyPoolKind {
     return 'write';
   }
 
-  // 页面重查询（任务页核心 + 聚合读）
+  // 页面重查询（任务 / 财务 / 日历 / 衣橱 bootstrap + 聚合读）
+  // 新 BFF 重接口须登记于此；见 scripts/phase-5-pool-audit.ts
   if (
     p.includes('/pages/tasks') ||
     p.includes('/pages/projects') ||
+    p.includes('/pages/finance') ||
+    p.includes('/pages/calendar') ||
+    p.includes('/calendar/') ||
+    p.includes('/wardrobe/bootstrap') ||
     p.includes('habits-grid') ||
     p.includes('completion-heatmap') ||
     p.includes('/pages/tasks/catalog') ||

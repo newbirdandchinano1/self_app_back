@@ -2,8 +2,8 @@ import type { Request } from 'express';
 import type {
   ProjectListParams,
   TaskListParams,
-} from '../../../services/pages/tasks-list.js';
-import type { TasksBootstrapParams } from '../../../services/pages/tasks-bootstrap.js';
+} from '../../../bff/pages/tasks-list.js';
+import type { TasksBootstrapParams } from '../../../bff/pages/tasks-bootstrap/index.js';
 
 export function parseBoolQuery(value: unknown): boolean | undefined {
   const raw = Array.isArray(value) ? value[0] : value;

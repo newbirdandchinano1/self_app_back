@@ -1,39 +1,41 @@
 import { Router } from 'express';
-import { CatalogIntegrityError, getTasksCatalog } from '../../../services/pages/tasks-catalog.js';
+import { CatalogIntegrityError, getTasksCatalog } from '../../../domains/tasks/catalog.js';
 import {
   getCompletionHeatmap,
   getTasksOverview,
-} from '../../../services/pages/tasks-overview.js';
+} from '../../../bff/pages/tasks-overview/index.js';
 import {
   getHabitsGrid,
   getTasksPageBootstrap,
   getTasksPageSummary,
   TasksBootstrapError,
-} from '../../../services/pages/tasks-bootstrap.js';
-import { getTasksBootstrapV2 } from '../../../services/pages/tasks-bootstrap-v2.js';
-import { getTaskList } from '../../../services/pages/tasks-list.js';
+} from '../../../bff/pages/tasks-bootstrap/index.js';
+import { getTasksBootstrapV2 } from '../../../bff/pages/tasks-bootstrap-v2.js';
+import { getTaskList } from '../../../bff/pages/tasks-list.js';
 import {
-  assignOrUnassignFrog,
-  deleteFrogSchedulePlacement,
   FrogAssignError,
   FrogScheduleError,
   getFrogCandidates,
   getFrogScheduleWeek,
+  type FrogSubjectKind,
+} from '../../../bff/pages/frog/index.js';
+import {
+  assignOrUnassignFrog,
+  deleteFrogSchedulePlacement,
+  parsePlacementMinuteFields,
   saveFrogScheduleAxis,
   upsertFrogSchedulePlacement,
-  type FrogSubjectKind,
-} from '../../../services/pages/frog.js';
-import { parsePlacementMinuteFields } from '../../../services/pages/frog-placement-minutes.js';
+} from '../../../domains/tasks/index.js';
 import {
   DayBoundaryError,
   getDayBoundarySettings,
   updateDayBoundarySettings,
-} from '../../../services/pages/day-boundary-settings.js';
+} from '../../../platform/day-boundary/settings.js';
 import {
   PromoteTodoError,
   promoteStandaloneTodoToProject,
-} from '../../../services/pages/promote-todo.js';
-import { isSyncOccConflictError } from '../../../services/sync-revision.js';
+} from '../../../domains/tasks/promote-todo.js';
+import { isSyncOccConflictError } from '../../../platform/sync/sync-revision.js';
 import { fail, success } from '../../../utils/response.js';
 import { syncWriteOptionsFromReq } from '../../../utils/device-id-from-req.js';
 import { createDomainErrorHandler } from '../../../utils/domain-error-handler.js';

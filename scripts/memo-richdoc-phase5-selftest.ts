@@ -10,7 +10,7 @@ import { randomUUID } from 'crypto';
 import type { RowDataPacket } from 'mysql2';
 import { db } from '../src/db/index.js';
 import { runPendingMigrations } from '../src/db/migrations/index.js';
-import { plainTextFromMemoBody } from '../src/services/memo-plain-text.js';
+import { plainTextFromMemoBody } from '../src/domains/memos/plain-text.js';
 import {
   MEMO_BODY_MAX_BYTES,
   MemoError,
@@ -19,8 +19,8 @@ import {
   deleteMemo,
   getMemoDetail,
   updateMemo,
-} from '../src/services/memos.js';
-import { SyncOccConflictError } from '../src/services/sync-revision.js';
+} from '../src/domains/memos/memos.js';
+import { SyncOccConflictError } from '../src/platform/sync/sync-revision.js';
 
 let passed = 0;
 let failed = 0;

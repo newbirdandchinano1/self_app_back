@@ -93,7 +93,7 @@ export async function ensureFrogScheduleTables(): Promise<void> {
   }
 
   // 加列后刷新 CRUD 列缓存（动态 import，避免与 crud → ensure 循环依赖）
-  const { clearTableMetaCache } = await import('../services/crud.js');
+  const { clearTableMetaCache } = await import('../platform/crud/crud.js');
   clearTableMetaCache('schedule_placements');
   clearTableMetaCache('schedule_week_axis_snapshot');
 }
