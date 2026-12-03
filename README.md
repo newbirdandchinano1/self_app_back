@@ -7,6 +7,9 @@ SelfAPP 业务后端（Express + MySQL）：登录鉴权、业务 CRUD / 页面�
 
 | 文档 | 用途 |
 |------|------|
+| [`API_CONTRACT.md`](./API_CONTRACT.md) | **HTTP 契约现行权威**（信封 / 鉴权 / sync 双语义 / 选型） |
+| [`docs/API_ROUTE_INDEX.md`](./docs/API_ROUTE_INDEX.md) | **路由索引 + 表写路径**（`npm run gen:api-index` 生成；勿手改） |
+| [`../开发规范/API联调与Vibecoding约束.md`](../开发规范/API联调与Vibecoding约束.md) | 三端新增/改/联调接口强制短规 |
 | [`../后端架构与改造方案.md`](../后端架构与改造方案.md) | 现状 · 理想分层 · 分阶段改造 |
 | [`BACKEND_LAYERS.md`](./BACKEND_LAYERS.md) | 可执行分层：glob → 层、禁止边、体量阈值 |
 | [`scripts/GATE.md`](./scripts/GATE.md) | 改哪类文件必跑哪条 gate |

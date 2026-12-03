@@ -12,7 +12,13 @@
     "check:file-size": "node scripts/check-file-size.mjs",
     "check:generic-write": "node scripts/check-generic-write-policy.mjs",
     "check:hotpath-ensure": "node scripts/check-hotpath-ensure.mjs",
-    "test:gate:p0": "npm run check:layers && npm run check:file-size && npm run check:generic-write && npm run check:hotpath-ensure && npm run audit:phase-5 && npm run test:finance-page && npm run test:tasks-page",
+    "gen:api-index": "node scripts/gen-api-route-index.mjs",
+    "check:api-index": "node scripts/gen-api-route-index.mjs --check",
+    "check:api-envelope": "node scripts/check-api-envelope.mjs",
+    "check:api-fail-code": "node scripts/check-api-fail-code.mjs",
+    "test:api-core": "tsx scripts/api-core-contract-selftest.ts",
+    "test:api-schema": "tsx scripts/api-schema-s7-selftest.ts",
+    "test:gate:p0": "npm run check:layers && npm run check:file-size && npm run check:generic-write && npm run check:hotpath-ensure && npm run check:api-envelope && npm run check:api-fail-code && npm run audit:phase-5 && npm run test:finance-page && npm run test:tasks-page",
     "test:gate:p1": "npm run test:sync-write-helpers && npm run test:sync-phase4 && npm run test:dedicated-write",
     "docs:api": "tsx scripts/generate-api-doc.ts",
     "test:tz": "tsx scripts/logical-day-selftest.ts",
@@ -53,7 +59,8 @@
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.10.0",
-    "mysql2": "^3.22.4"
+    "mysql2": "^3.22.4",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",

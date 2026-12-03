@@ -1,6 +1,7 @@
 import { Router, type Request } from 'express';
 import { requireAuth } from '../../middlewares/auth.js';
-import { success } from '../../utils/response.js';
+import { ApiErrorCode } from '../../utils/api-error-codes.js';
+import { success, fail } from '../../utils/response.js';
 import { createDomainErrorHandler } from '../../utils/domain-error-handler.js';
 import {
   FinancePageError,
@@ -210,11 +211,7 @@ router.get('/agent/snapshot/life_road', async (req, res, next) => {
 /** 其它域占位：明确 404，避免误用万能路径 */
 router.get('/agent/snapshot/:domain', (req, res) => {
   const domain = String(req.params.domain || '').trim();
-  res.status(404).json({
-    code: -1,
-    message: `agent snapshot domain 未实现: ${domain}`,
-    data: null,
-  });
+  fail(res, `agent snapshot domain 未实现: ${domain}`, ApiErrorCode.NOT_FOUND, 404);
 });
 
 export default router;

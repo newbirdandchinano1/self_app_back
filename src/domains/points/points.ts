@@ -1,5 +1,6 @@
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { db } from '../../db/index.js';
+import { ApiErrorCode } from '../../utils/api-error-codes.js';
 import { formatDbDateTimeForApi, formatRecordDateTimesForApi } from '../../utils/logical-day.js';
 import {
   POINTS_WALLET_ID,
@@ -57,14 +58,36 @@ const HEALTH_METRIC_NAME_ZH: Record<string, string> = {
   calories: '热量',
 };
 
+function defaultPointsApiCodeForStatus(status: number): number {
+  switch (status) {
+    case 400:
+      return ApiErrorCode.VALIDATION;
+    case 404:
+      return ApiErrorCode.NOT_FOUND;
+    case 409:
+      return ApiErrorCode.CONFLICT_UNIQUE;
+    case 503:
+      return ApiErrorCode.SERVICE_UNAVAILABLE;
+    default:
+      return ApiErrorCode.UNCLASSIFIED;
+  }
+}
+
 export class PointsError extends Error {
+  readonly apiCode: number;
+
+  /**
+   * @param apiCode 省略时按 status 映射；余额不足须显式传 `INSUFFICIENT_BALANCE`
+   */
   constructor(
     message: string,
     public status = 400,
     public body: Record<string, unknown> = {},
+    apiCode?: number,
   ) {
     super(message);
     this.name = 'PointsError';
+    this.apiCode = apiCode ?? defaultPointsApiCodeForStatus(status);
   }
 }
 

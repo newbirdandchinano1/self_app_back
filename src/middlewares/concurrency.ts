@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import { concurrencyConfig } from '../config/index.js';
+import { ApiErrorCode } from '../utils/api-error-codes.js';
 import { ConcurrencyLimiter } from '../utils/concurrency-limiter.js';
 import { fail } from '../utils/response.js';
 
@@ -116,7 +117,7 @@ function identityKey(req: Request): string {
 function rejectBusy(res: Response, requestId?: string) {
   res.setHeader('Retry-After', '1');
   if (requestId) res.setHeader('X-Request-Id', requestId);
-  return fail(res, '服务器繁忙，请稍后重试', -1, 503, {
+  return fail(res, '服务器繁忙，请稍后重试', ApiErrorCode.SERVICE_UNAVAILABLE, 503, {
     retryAfterSec: 1,
     requestId: requestId ?? null,
   });

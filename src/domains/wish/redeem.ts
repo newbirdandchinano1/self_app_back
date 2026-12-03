@@ -1,5 +1,6 @@
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { db } from '../../db/index.js';
+import { ApiErrorCode } from '../../utils/api-error-codes.js';
 import { formatDbDateTimeForApi } from '../../utils/logical-day.js';
 import {
   POINTS_WALLET_ID,
@@ -79,6 +80,7 @@ export async function redeemWishBoardItem(
           balance,
           cost_points: costPoints,
         },
+        ApiErrorCode.INSUFFICIENT_BALANCE,
       );
     }
 

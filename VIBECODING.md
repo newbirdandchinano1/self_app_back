@@ -5,9 +5,10 @@
 | 权威（日常以这些为准） | 历史账本（勿当日常规范） |
 |---|---|
 | [`BACKEND_LAYERS.md`](./BACKEND_LAYERS.md) · [`scripts/GATE.md`](./scripts/GATE.md) | [`改后端屎山账本.md`](./改后端屎山账本.md) · [`../后端架构与改造方案.md`](../后端架构与改造方案.md) §0–§1（已归档） |
+| **HTTP 契约**：[`API_CONTRACT.md`](./API_CONTRACT.md) · **三端联调**：[`../开发规范/API联调与Vibecoding约束.md`](../开发规范/API联调与Vibecoding约束.md) | [`../API现状与改进意见.md`](../API现状与改进意见.md)（盘点与 §6 改造步骤） |
 
-Cursor：`.cursor/rules/backend-architecture-guardrails.mdc`（指向本文 + 上表）。  
-前端对照：`selfApp/lib/VIBECODING.md`（两套并列，各管各仓）。
+Cursor：`.cursor/rules/backend-architecture-guardrails.mdc`（分层）+ `api-contract-guardrails.mdc`（三端 API）。  
+前端对照：`selfApp/lib/VIBECODING.md`；桌面 API：`API联调与Vibecoding约束.md` §C。
 
 ---
 
@@ -83,6 +84,8 @@ HTTP routes                 # 鉴权 · 入参 · DTO · 错误映射 · 不碰 
 
 ### 3.1 新 API / 改胖路由
 
+**先读并填写** [`../API联调与Vibecoding约束.md`](../API联调与Vibecoding约束.md) **§1 会话协议**（形态/路径/data/谁消费），再落代码。禁止只改后端不改消费端。
+
 ```
 routes/app/<资源>.ts     → 薄壳：parse → 调 domain/bff/platform → success/fail
 domains/<域>/…           → command / query / errors / types
@@ -90,7 +93,8 @@ domains/<域>/index.ts    → public export（外部优先走这里）
 bff/pages/…              → 仅当需要页级聚合读模型
 ```
 
-路由壳 ideally **短**（鉴权 + 参数 + 一行调用）；禁止在 route 里写 SQL / 开事务 / 拼 ChangeLog。
+路由壳 ideally **短**（鉴权 + 参数 + 一行调用）；禁止在 route 里写 SQL / 开事务 / 拼 ChangeLog。  
+新列表默认 `{ items, nextCursor?, total? }`；业务响应禁止裸 `res.json`（SSE 等已登记例外除外）。
 
 ### 3.2 读写从哪走
 
@@ -207,7 +211,8 @@ npm run test:gate:p1
 |---|---|
 | 跨层 import / 分层映射 | `npm run check:layers` |
 | 加行、拆胖文件 | `npm run check:file-size` |
-| `tables.ts` / crud 禁写策略 | `npm run check:generic-write` |
+| `tables.ts` / crud 禁写策略 | `npm run check:generic-write`；改后 `npm run gen:api-index` |
+| `src/routes/**` 挂载/路径 | `npm run gen:api-index`（产物 `docs/API_ROUTE_INDEX.md`） |
 | migrations / ensure | `npm run check:hotpath-ensure` |
 | 并发分池 / 新重接口 | `npm run audit:phase-5` |
 | finance BFF 口径 | `npm run test:finance-page` |

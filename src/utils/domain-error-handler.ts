@@ -3,6 +3,7 @@
  * 各 routes/app 原先各自写一套 handleXxxError / sendXxxError，行为几乎相同。
  */
 import type { NextFunction, Response } from 'express';
+import { ApiErrorCode } from './api-error-codes.js';
 import { fail } from './response.js';
 import { isSyncOccConflictError } from '../platform/sync/sync-revision.js';
 
@@ -10,6 +11,8 @@ type DomainErrorLike = Error & {
   status?: number;
   httpStatus?: number;
   body?: Record<string, unknown>;
+  /** 稳定业务码；缺省则 UNCLASSIFIED（-1） */
+  apiCode?: number;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,6 +30,7 @@ export type DomainErrorHandlerOptions = {
 
 /**
  * 返回 `(err, res, next) => void`：命中任一 Error 类则 fail，否则 next。
+ * Error 子类可带 `apiCode`；无则仍 `-1`。
  */
 export function createDomainErrorHandler(
   ErrorClass: ErrorCtor | ErrorCtor[],
@@ -38,7 +42,7 @@ export function createDomainErrorHandler(
 
   return function handleDomainError(err: unknown, res: Response, next: NextFunction) {
     if (isSyncOccConflictError(err)) {
-      return fail(res, err.message, -1, 409, err.payload);
+      return fail(res, err.message, ApiErrorCode.CONFLICT_OCC, 409, err.payload);
     }
     for (const Ctor of classes) {
       if (!(err instanceof Ctor)) continue;
@@ -54,7 +58,9 @@ export function createDomainErrorHandler(
         data = Object.keys(rest).length ? rest : null;
       }
 
-      return fail(res, e.message, -1, status, data);
+      const apiCode =
+        typeof e.apiCode === 'number' ? e.apiCode : ApiErrorCode.UNCLASSIFIED;
+      return fail(res, e.message, apiCode, status, data);
     }
     next(err);
   };

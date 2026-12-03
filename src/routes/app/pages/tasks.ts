@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { CatalogIntegrityError, getTasksCatalog } from '../../../domains/tasks/catalog.js';
 import {
+  TasksCatalogQuerySchema,
+  failValidation,
+  parseWithSchema,
+} from '../../../schemas/index.js';
+import {
   getCompletionHeatmap,
   getTasksOverview,
 } from '../../../bff/pages/tasks-overview/index.js';
@@ -36,6 +41,7 @@ import {
   promoteStandaloneTodoToProject,
 } from '../../../domains/tasks/promote-todo.js';
 import { isSyncOccConflictError } from '../../../platform/sync/sync-revision.js';
+import { ApiErrorCode } from '../../../utils/api-error-codes.js';
 import { fail, success } from '../../../utils/response.js';
 import { syncWriteOptionsFromReq } from '../../../utils/device-id-from-req.js';
 import { createDomainErrorHandler } from '../../../utils/domain-error-handler.js';
@@ -99,7 +105,7 @@ router.post('/pages/tasks/frog-assign', async (req, res, next) => {
     success(res, data);
   } catch (err) {
     if (isSyncOccConflictError(err)) {
-      return fail(res, err.message, -1, 409, err.payload);
+      return fail(res, err.message, ApiErrorCode.CONFLICT_OCC, 409, err.payload);
     }
     if (err instanceof FrogAssignError) {
       return fail(res, err.message, -1, err.status);
@@ -190,7 +196,7 @@ router.post('/pages/tasks/frog-schedule/placement', async (req, res, next) => {
     success(res, data);
   } catch (err) {
     if (isSyncOccConflictError(err)) {
-      return fail(res, err.message, -1, 409, err.payload);
+      return fail(res, err.message, ApiErrorCode.CONFLICT_OCC, 409, err.payload);
     }
     if (err instanceof FrogScheduleError) {
       return fail(res, err.message, -1, err.status);
@@ -241,8 +247,14 @@ router.get('/pages/tasks/tasks-overview', async (req, res, next) => {
 
 router.get('/pages/tasks/catalog', async (req, res, next) => {
   try {
+    const parsed = parseWithSchema(TasksCatalogQuerySchema, {
+      updatedSince: req.query.updatedSince,
+    });
+    if (!parsed.ok) {
+      return failValidation(res, parsed.issues, 'catalog 查询参数无效');
+    }
     const data = await getTasksCatalog({
-      updatedSince: parseStringQuery(req.query.updatedSince),
+      updatedSince: parsed.data.updatedSince,
     });
     success(res, data);
   } catch (err) {
@@ -318,7 +330,7 @@ router.post('/pages/tasks/promote-to-project', async (req, res, next) => {
     success(res, data, '已升为项目');
   } catch (err) {
     if (isSyncOccConflictError(err)) {
-      return fail(res, err.message, -1, 409, err.payload);
+      return fail(res, err.message, ApiErrorCode.CONFLICT_OCC, 409, err.payload);
     }
     handlePromoteError(err, res, next);
   }
@@ -353,7 +365,7 @@ router.put('/pages/tasks/day-boundary', async (req, res, next) => {
     success(res, data, '日界已更新');
   } catch (err) {
     if (isSyncOccConflictError(err)) {
-      return fail(res, err.message, -1, 409, err.payload);
+      return fail(res, err.message, ApiErrorCode.CONFLICT_OCC, 409, err.payload);
     }
     handleDayBoundaryError(err, res, next);
   }

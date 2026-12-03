@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { ApiErrorCode } from '../utils/api-error-codes.js';
 import { isDbCapacityError } from '../utils/db-errors.js';
 import { fail } from '../utils/response.js';
 
@@ -29,7 +30,7 @@ export function errorHandler(err: Error, req: Request, res: Response, _next: Nex
         message: err.message,
       }),
     );
-    return fail(res, err.message, -1, err.status, {
+    return fail(res, err.message, ApiErrorCode.SERVICE_UNAVAILABLE, err.status, {
       retryAfterSec: retryAfter,
       requestId: req.requestId ?? null,
       code: err.code,

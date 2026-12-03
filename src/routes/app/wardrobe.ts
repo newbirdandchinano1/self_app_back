@@ -1,5 +1,10 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middlewares/auth.js';
+import {
+  WardrobeCreateItemBodySchema,
+  failValidation,
+  parseWithSchema,
+} from '../../schemas/index.js';
 import { success } from '../../utils/response.js';
 import { createDomainErrorHandler } from '../../utils/domain-error-handler.js';
 import { syncWriteOptionsFromReq } from '../../utils/device-id-from-req.js';
@@ -42,6 +47,7 @@ import {
   upsertBodyProfile,
   wearItem,
   wearOutfit,
+  type CreateItemInput,
 } from '../../domains/wardrobe/index.js';
 
 const router = Router();
@@ -235,8 +241,14 @@ router.get('/wardrobe/items/:id', async (req, res, next) => {
 /** POST /wardrobe/items */
 router.post('/wardrobe/items', async (req, res, next) => {
   try {
-    const body = req.body ?? {};
-    const data = await createItem(body, syncWriteOptionsFromReq(req));
+    const parsed = parseWithSchema(WardrobeCreateItemBodySchema, req.body ?? {});
+    if (!parsed.ok) {
+      return failValidation(res, parsed.issues, '衣物参数校验失败');
+    }
+    const data = await createItem(
+      parsed.data as CreateItemInput,
+      syncWriteOptionsFromReq(req),
+    );
     success(res, data, '创建成功');
   } catch (err) {
     handleWardrobeError(err, res, next);

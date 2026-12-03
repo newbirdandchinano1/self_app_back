@@ -1,5 +1,6 @@
 import { Router, type Request } from 'express';
 import { requireAuth } from '../../middlewares/auth.js';
+import { ApiErrorCode } from '../../utils/api-error-codes.js';
 import { success, fail } from '../../utils/response.js';
 import {
   createRecord,
@@ -28,7 +29,7 @@ function isAdminPanelRequest(req: Request): boolean {
 /** 高危表禁止通用写：只允许 GET，写入须走专用业务接口 */
 function rejectGenericWriteIfForbidden(res: import('express').Response, table: string): boolean {
   if (!isGenericWriteForbidden(table)) return false;
-  fail(res, formatGenericWriteForbiddenMessage(table), -1, 403, {
+  fail(res, formatGenericWriteForbiddenMessage(table), ApiErrorCode.FORBIDDEN, 403, {
     table,
     writeForbidden: true,
     useDedicatedApi: true,
@@ -51,7 +52,7 @@ router.get('/data/:table', async (req, res, next) => {
   try {
     const { table } = req.params;
     if (!isAllowedTable(table)) {
-      return fail(res, `表 ${table} 不存在或不允许访问`, -1, 404);
+      return fail(res, `表 ${table} 不存在或不允许访问`, ApiErrorCode.NOT_FOUND, 404);
     }
 
     const listQuery = parseListQueryFromRequest(req.query as Record<string, unknown>);
@@ -66,12 +67,12 @@ router.get('/data/:table/:id', async (req, res, next) => {
   try {
     const { table, id } = req.params;
     if (!isAllowedTable(table)) {
-      return fail(res, `表 ${table} 不存在或不允许访问`, -1, 404);
+      return fail(res, `表 ${table} 不存在或不允许访问`, ApiErrorCode.NOT_FOUND, 404);
     }
 
     const record = await getRecord(table, id);
     if (!record) {
-      return fail(res, '记录不存在', -1, 404);
+      return fail(res, '记录不存在', ApiErrorCode.NOT_FOUND, 404);
     }
     success(res, record);
   } catch (err) {
@@ -83,7 +84,7 @@ router.post('/data/:table', async (req, res, next) => {
   try {
     const { table } = req.params;
     if (!isAllowedTable(table)) {
-      return fail(res, `表 ${table} 不存在或不允许访问`, -1, 404);
+      return fail(res, `表 ${table} 不存在或不允许访问`, ApiErrorCode.NOT_FOUND, 404);
     }
     if (rejectGenericWriteIfForbidden(res, table)) return;
 
@@ -94,16 +95,21 @@ router.post('/data/:table', async (req, res, next) => {
     success(res, record, '创建成功');
   } catch (err) {
     if (isSyncOccConflictError(err)) {
-      return fail(res, err.message, -1, 409, err.payload);
+      return fail(res, err.message, ApiErrorCode.CONFLICT_OCC, 409, err.payload);
     }
     if (err instanceof CrudError) {
       return fail(res, err.message, err.code, err.status);
     }
     if ((err as { code?: string }).code === 'ER_DUP_ENTRY') {
-      return fail(res, '唯一字段冲突，记录已存在', -1, 409);
+      return fail(res, '唯一字段冲突，记录已存在', ApiErrorCode.CONFLICT_UNIQUE, 409);
     }
     if ((err as { code?: string }).code === 'ER_NO_REFERENCED_ROW_2') {
-      return fail(res, '外键引用不存在，请检查依赖数据是否已先同步', -1, 400);
+      return fail(
+        res,
+        '外键引用不存在，请检查依赖数据是否已先同步',
+        ApiErrorCode.VALIDATION,
+        400,
+      );
     }
     if (
       (err as { code?: string }).code === 'ER_BAD_NULL_ERROR' ||
@@ -114,7 +120,7 @@ router.post('/data/:table', async (req, res, next) => {
         err instanceof Error && /cannot be null/i.test(err.message)
           ? err.message
           : '必填字段不能为空，请检查同步数据',
-        -1,
+        ApiErrorCode.VALIDATION,
         400,
       );
     }
@@ -131,7 +137,7 @@ async function handleUpdateRecord(
   try {
     const { table, id } = req.params;
     if (!isAllowedTable(table)) {
-      return fail(res, `表 ${table} 不存在或不允许访问`, -1, 404);
+      return fail(res, `表 ${table} 不存在或不允许访问`, ApiErrorCode.NOT_FOUND, 404);
     }
     if (rejectGenericWriteIfForbidden(res, table)) return;
 
@@ -140,21 +146,26 @@ async function handleUpdateRecord(
       ...syncWriteOptionsFromReq(req),
     });
     if (!record) {
-      return fail(res, '记录不存在', -1, 404);
+      return fail(res, '记录不存在', ApiErrorCode.NOT_FOUND, 404);
     }
     success(res, record, '更新成功');
   } catch (err) {
     if (isSyncOccConflictError(err)) {
-      return fail(res, err.message, -1, 409, err.payload);
+      return fail(res, err.message, ApiErrorCode.CONFLICT_OCC, 409, err.payload);
     }
     if (err instanceof CrudError) {
       return fail(res, err.message, err.code, err.status);
     }
     if ((err as { code?: string }).code === 'ER_DUP_ENTRY') {
-      return fail(res, '唯一字段冲突', -1, 409);
+      return fail(res, '唯一字段冲突', ApiErrorCode.CONFLICT_UNIQUE, 409);
     }
     if ((err as { code?: string }).code === 'ER_NO_REFERENCED_ROW_2') {
-      return fail(res, '外键引用不存在，请检查依赖数据是否已先同步', -1, 400);
+      return fail(
+        res,
+        '外键引用不存在，请检查依赖数据是否已先同步',
+        ApiErrorCode.VALIDATION,
+        400,
+      );
     }
     if (
       (err as { code?: string }).code === 'ER_BAD_NULL_ERROR' ||
@@ -165,7 +176,7 @@ async function handleUpdateRecord(
         err instanceof Error && /cannot be null/i.test(err.message)
           ? err.message
           : '必填字段不能为空，请检查同步数据',
-        -1,
+        ApiErrorCode.VALIDATION,
         400,
       );
     }
@@ -180,7 +191,7 @@ router.delete('/data/:table/:id', async (req, res, next) => {
   try {
     const { table, id } = req.params;
     if (!isAllowedTable(table)) {
-      return fail(res, `表 ${table} 不存在或不允许访问`, -1, 404);
+      return fail(res, `表 ${table} 不存在或不允许访问`, ApiErrorCode.NOT_FOUND, 404);
     }
     if (rejectGenericWriteIfForbidden(res, table)) return;
 
@@ -188,12 +199,12 @@ router.delete('/data/:table/:id', async (req, res, next) => {
       ...syncWriteOptionsFromReq(req),
     });
     if (!deleted) {
-      return fail(res, '记录不存在', -1, 404);
+      return fail(res, '记录不存在', ApiErrorCode.NOT_FOUND, 404);
     }
     success(res, null, '删除成功');
   } catch (err) {
     if (isSyncOccConflictError(err)) {
-      return fail(res, err.message, -1, 409, err.payload);
+      return fail(res, err.message, ApiErrorCode.CONFLICT_OCC, 409, err.payload);
     }
     if (err instanceof CrudError) {
       return fail(res, err.message, err.code, err.status);

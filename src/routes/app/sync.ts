@@ -1,6 +1,12 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middlewares/auth.js';
 import { createRateLimitMiddleware } from '../../middlewares/rate-limit.js';
+import {
+  SyncChangesQuerySchema,
+  failValidation,
+  parseWithSchema,
+} from '../../schemas/index.js';
+import { ApiErrorCode } from '../../utils/api-error-codes.js';
 import { success, fail } from '../../utils/response.js';
 import { pullSyncChanges } from '../../platform/sync/sync-pull.js';
 import { resolveDeviceIdFromHeader, DEFAULT_SYNC_USER_ID } from '../../platform/sync/sync-change-log.js';
@@ -54,15 +60,22 @@ router.get(
   },
   async (req, res, next) => {
     try {
+      const parsed = parseWithSchema(SyncChangesQuerySchema, {
+        since: req.query.since,
+        limit: req.query.limit,
+      });
+      if (!parsed.ok) {
+        return failValidation(res, parsed.issues, '同步拉取参数无效');
+      }
       syncMetricInc('pullRequests');
       const data = await pullSyncChanges({
-        since: req.query.since as string | undefined,
-        limit: req.query.limit as string | undefined,
+        since: parsed.data.since,
+        limit: parsed.data.limit,
       });
       if (data.needFullSync) {
         syncMetricInc('pullNeedFullSync');
         console.log(
-          `[sync-pull] needFullSync since=${req.query.since ?? 0} cursor=${data.cursor}`,
+          `[sync-pull] needFullSync since=${parsed.data.since} cursor=${data.cursor}`,
         );
       }
       success(res, data);
@@ -135,7 +148,7 @@ router.get('/stream', (req, res) => {
     const userBucket = stats.byUser.find((u) => u.userId === DEFAULT_SYNC_USER_ID);
     const sameDevice = userBucket?.devices.filter((d) => d === deviceId).length ?? 0;
     if (sameDevice >= syncConfig.sseMaxPerDevice) {
-      return fail(res, '该设备 SSE 连接数已达上限，请关闭旧会话后重试', -1, 429);
+      return fail(res, '该设备 SSE 连接数已达上限，请关闭旧会话后重试', ApiErrorCode.RATE_LIMITED, 429);
     }
   }
 

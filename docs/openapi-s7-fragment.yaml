@@ -1,0 +1,106 @@
+# S7 OpenAPI 片段（由 src/schemas/* 手写对齐；勿当完整规范）
+# 生成日：2026-12-03 · 完整路由见 API_ROUTE_INDEX.md
+openapi: 3.0.3
+info:
+  title: self_app_back S7 high-freq paths
+  version: '2026-12-03'
+paths:
+  /api/app/auth/login:
+    post:
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthLoginBody'
+      responses:
+        '200':
+          description: Envelope code=0, data=AuthLoginData
+        '400':
+          description: VALIDATION 40001 + data.issues
+        '401':
+          description: UNAUTHORIZED 40101
+  /api/app/sync/changes:
+    get:
+      summary: Incremental sync pull
+      parameters:
+        - in: query
+          name: since
+          schema: { type: integer, minimum: 0, default: 0 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 0, default: 200 }
+      responses:
+        '200':
+          description: Envelope code=0, data=SyncChangesData
+        '400':
+          description: VALIDATION 40001
+  /api/app/sync/snapshot-meta:
+    get:
+      summary: Bootstrap cursor0
+      responses:
+        '200':
+          description: data={ syncCursor, serverTime }
+  /api/app/pages/tasks/catalog:
+    get:
+      summary: Tasks catalog aggregate read
+      parameters:
+        - in: query
+          name: updatedSince
+          schema: { type: string }
+      responses:
+        '200':
+          description: data={ projects, projectCategories, taskCategories, meta }
+  /api/app/wardrobe/items:
+    post:
+      summary: Create wardrobe item (dedicated write)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WardrobeCreateItemBody'
+      responses:
+        '200':
+          description: Created item
+        '400':
+          description: VALIDATION 40001
+components:
+  schemas:
+    AuthLoginBody:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, minLength: 1 }
+        password: { type: string, minLength: 1 }
+    AuthLoginData:
+      type: object
+      required: [token, admin]
+      properties:
+        token: { type: string }
+        admin:
+          type: object
+          required: [id, username]
+          properties:
+            id: { type: string }
+            username: { type: string }
+            phone: { type: string, nullable: true }
+    SyncChangesData:
+      type: object
+      required: [serverTime, cursor, hasMore, needFullSync, events, dirtyTables]
+      properties:
+        serverTime: { type: string }
+        cursor: { type: integer }
+        hasMore: { type: boolean }
+        needFullSync: { type: boolean }
+        events: { type: array, items: { type: object } }
+        dirtyTables: { type: array, items: { type: string } }
+    WardrobeCreateItemBody:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        category_id: { type: string }
+        closet_id: { type: string }
+        status: { type: string }

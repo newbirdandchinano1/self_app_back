@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
+import { ApiErrorCode } from '../utils/api-error-codes.js';
 import { SlidingWindowRateLimiter } from '../utils/rate-limiter.js';
 import { fail } from '../utils/response.js';
 
@@ -32,7 +33,10 @@ export function createRateLimitMiddleware(opts: RateLimitOptions) {
     if (!limiter.tryConsume(key)) {
       const retry = limiter.retryAfterSec(key);
       if (retry > 0) res.setHeader('Retry-After', String(retry));
-      return fail(res, message, -1, 429);
+      return fail(res, message, ApiErrorCode.RATE_LIMITED, 429, {
+        retryAfterSec: retry > 0 ? retry : undefined,
+        requestId: req.requestId ?? null,
+      });
     }
     next();
   };

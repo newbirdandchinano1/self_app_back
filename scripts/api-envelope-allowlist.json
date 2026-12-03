@@ -1,0 +1,5 @@
+{
+  "generatedAt": "2026-12-03T00:00:00.000Z",
+  "note": "业务路由禁止裸 res.json/res.send 返回体；仅登记仍含此类调用的 SSE/静态等例外。每条须 kind=temp|exception + 非空 plan。修好 temp 后删条目。home.ts 仅 redirect/sendFile，不触发本扫描，无需登记。",
+  "entries": []
+}
