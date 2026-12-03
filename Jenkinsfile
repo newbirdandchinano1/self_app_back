@@ -18,12 +18,12 @@ pipeline {
         // 国内 GitHub 镜像。失效可换：
         // https://gh-proxy.com/https://github.com/newbirdandchinano1/self_app_back.git
         // https://gitclone.com/github.com/newbirdandchinano1/self_app_back.git
-        GIT_REPO_URL = 'https://ghproxy.net/https://github.com/newbirdandchinano1/self_app_back.git'
+        GIT_REPO_URL = 'https://github.com/newbirdandchinano1/self_app_back.git'
     }
 
     stages {
         // 不设「拉取源码」阶段：Declarative Pipeline 已由 Job SCM 自动 Checkout
-        // （日志中的 Declarative: Checkout SCM）。Job Repository URL 须为 ghproxy 地址。
+        // （日志中的 Declarative: Checkout SCM）。Job Repository URL 使用 github.com 直连（Jenkins 容器已配置代理）。
 
         stage('1. 同步到部署目录') {
             steps {
