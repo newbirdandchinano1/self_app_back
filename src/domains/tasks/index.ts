@@ -20,6 +20,12 @@ export {
 } from './promote-todo.js';
 
 export {
+  TaskEditError,
+  patchEditTask,
+  pickEditTaskPatchBody,
+} from './task-edit.js';
+
+export {
   cascadeProjectPriorityToTasks,
   clampEisenhowerPriority,
   inheritTaskPriorityFromProject,

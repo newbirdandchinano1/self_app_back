@@ -40,6 +40,11 @@ import {
   PromoteTodoError,
   promoteStandaloneTodoToProject,
 } from '../../../domains/tasks/promote-todo.js';
+import {
+  TaskEditError,
+  patchEditTask,
+  pickEditTaskPatchBody,
+} from '../../../domains/tasks/task-edit.js';
 import { isSyncOccConflictError } from '../../../platform/sync/sync-revision.js';
 import { ApiErrorCode } from '../../../utils/api-error-codes.js';
 import { fail, success } from '../../../utils/response.js';
@@ -54,6 +59,7 @@ import {
 } from './query.js';
 
 const handlePromoteError = createDomainErrorHandler(PromoteTodoError);
+const handleTaskEditError = createDomainErrorHandler(TaskEditError);
 const handleDayBoundaryError = createDomainErrorHandler(DayBoundaryError);
 const handleBootstrapError = createDomainErrorHandler(TasksBootstrapError);
 
@@ -290,6 +296,24 @@ router.get('/pages/tasks/list', async (req, res, next) => {
     success(res, data);
   } catch (err) {
     next(err);
+  }
+});
+
+/**
+ * PATCH /pages/tasks/item/:id — 编辑任务页部分更新（只 SET 出现的白名单字段）
+ * App edit-task 专用；禁止整行覆写 / 通用 CRUD。
+ */
+router.patch('/pages/tasks/item/:id', async (req, res, next) => {
+  try {
+    const id = String(req.params.id ?? '').trim();
+    const patch = pickEditTaskPatchBody(req.body ?? {});
+    const data = await patchEditTask(id, patch, syncWriteOptionsFromReq(req));
+    success(res, data, '任务已更新');
+  } catch (err) {
+    if (isSyncOccConflictError(err)) {
+      return fail(res, err.message, ApiErrorCode.CONFLICT_OCC, 409, err.payload);
+    }
+    handleTaskEditError(err, res, next);
   }
 });
 

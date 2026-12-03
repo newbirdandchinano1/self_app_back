@@ -12,6 +12,10 @@ export type WishBoardRedeemConditions = {
   todo_ids: string[];
   /** 养成/戒除周期目标已达成的小习惯；周期配额不纳入 */
   habit_ids: string[];
+  /** 须状态为 arrived 的道路节点 */
+  life_road_node_ids: string[];
+  /** 须 done 的道路验收项 */
+  life_road_acceptance_ids: string[];
   /** 当前净资产须 ≥ 该值；null 表示不限制 */
   min_net_worth: number | null;
   /** 本地墙上时钟 `YYYY-MM-DD HH:mm:00`；到达后才可兑换 */
@@ -24,6 +28,8 @@ export type WishBoardRedeemConditionsInput = {
   task_ids?: string[] | null;
   todo_ids?: string[] | null;
   habit_ids?: string[] | null;
+  life_road_node_ids?: string[] | null;
+  life_road_acceptance_ids?: string[] | null;
   min_net_worth?: number | null;
   available_from?: string | null;
 };
@@ -121,6 +127,8 @@ export function emptyWishBoardRedeemConditions(): WishBoardRedeemConditions {
     task_ids: [],
     todo_ids: [],
     habit_ids: [],
+    life_road_node_ids: [],
+    life_road_acceptance_ids: [],
     min_net_worth: null,
     available_from: null,
   };
@@ -142,6 +150,8 @@ export function normalizeWishBoardRedeemConditionsInput(
     task_ids: normalizeIdList(obj.task_ids),
     todo_ids: normalizeIdList(obj.todo_ids),
     habit_ids: normalizeIdList(obj.habit_ids),
+    life_road_node_ids: normalizeIdList(obj.life_road_node_ids),
+    life_road_acceptance_ids: normalizeIdList(obj.life_road_acceptance_ids),
     min_net_worth: normalizeMinNetWorth(obj.min_net_worth),
     available_from: normalizeAvailableFrom(obj.available_from),
   };
@@ -162,6 +172,8 @@ export function mergeWishBoardRedeemConditions(
     next.task_ids.length === 0 &&
     next.todo_ids.length === 0 &&
     next.habit_ids.length === 0 &&
+    next.life_road_node_ids.length === 0 &&
+    next.life_road_acceptance_ids.length === 0 &&
     next.min_net_worth == null &&
     next.available_from == null;
 
@@ -173,6 +185,8 @@ export function mergeWishBoardRedeemConditions(
       task_ids: next.task_ids,
       todo_ids: next.todo_ids,
       habit_ids: next.habit_ids,
+      life_road_node_ids: next.life_road_node_ids,
+      life_road_acceptance_ids: next.life_road_acceptance_ids,
     };
     if (next.min_net_worth != null) payload.min_net_worth = next.min_net_worth;
     if (next.available_from != null) payload.available_from = next.available_from;
@@ -293,9 +307,38 @@ export function serializeWishBoardExtraData(raw: unknown): string | null {
   throw new WishBoardError('extra_data 无效', 400, { ok: false, error: 'extra_data 无效' });
 }
 
+function findAcceptanceDoneInExtra(
+  extraData: unknown,
+  acceptanceId: string,
+): { text: string; done: boolean } | null {
+  const obj = parseExtraObject(extraData);
+  const list = obj.acceptance_criteria;
+  if (!Array.isArray(list)) return null;
+  const walk = (nodes: unknown[]): { text: string; done: boolean } | null => {
+    for (const raw of nodes) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+      const o = raw as Record<string, unknown>;
+      const id = String(o.id ?? '').trim();
+      if (id === acceptanceId) {
+        return {
+          text: String(o.text ?? '').trim() || '未知验收项',
+          done: Boolean(o.done),
+        };
+      }
+      if (Array.isArray(o.children)) {
+        const hit = walk(o.children);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  };
+  return walk(list);
+}
+
 /**
- * 云端强制：积分之外的绑定项目 / 任务 / 待办 / 习惯 / 净资产 / 开放时间须全部满足才可兑换。
- * 项目：completed | archived | done | cancelled；任务与待办：done。缺失绑定目标视为未完成。
+ * 云端强制：积分之外的绑定项目 / 任务 / 待办 / 习惯 / 道路 / 净资产 / 开放时间须全部满足才可兑换。
+ * 项目：completed | archived | done | cancelled；任务与待办：done；道路节点：arrived；验收：done。
+ * 缺失绑定目标视为未完成。
  */
 export async function assertWishBoardRedeemConditionsMet(
   conn: PoolConnection,
@@ -304,11 +347,20 @@ export async function assertWishBoardRedeemConditionsMet(
   const conditions = parseWishBoardRedeemConditions(extraData);
   const pendingTitles: string[] = [];
   const pendingDetails: Array<{
-    kind: 'project' | 'task' | 'todo' | 'habit' | 'available_from' | 'net_worth';
+    kind:
+      | 'project'
+      | 'task'
+      | 'todo'
+      | 'habit'
+      | 'life_road_node'
+      | 'life_road_acceptance'
+      | 'available_from'
+      | 'net_worth';
     id: string;
     title: string;
     missing: boolean;
     habit_kind?: 'build' | 'break' | null;
+    owner_title?: string | null;
   }> = [];
 
   if (conditions.available_from && !isAvailableFromMet(conditions.available_from)) {
@@ -444,6 +496,60 @@ export async function assertWishBoardRedeemConditionsMet(
         });
       }
     }
+  }
+
+  if (
+    conditions.life_road_node_ids.length > 0 ||
+    conditions.life_road_acceptance_ids.length > 0
+  ) {
+    const needNodeIds = new Set(conditions.life_road_node_ids);
+    const [allNodes] = await conn.query<RowDataPacket[]>(
+      `SELECT id, title, status, extra_data FROM life_road_nodes`,
+    );
+    const nodesById = new Map(allNodes.map((r) => [String(r.id), r]));
+
+    for (const nodeId of conditions.life_road_node_ids) {
+      const row = nodesById.get(nodeId);
+      const done = row != null && String(row.status) === 'arrived';
+      if (!done) {
+        const title =
+          row?.title != null ? String(row.title).trim() || '未知道路节点' : '已删除的道路节点';
+        pendingTitles.push(title);
+        pendingDetails.push({
+          kind: 'life_road_node',
+          id: nodeId,
+          title,
+          missing: !row,
+        });
+      }
+    }
+
+    for (const acceptanceId of conditions.life_road_acceptance_ids) {
+      let found: { text: string; done: boolean; ownerTitle: string } | null = null;
+      for (const row of allNodes) {
+        const hit = findAcceptanceDoneInExtra(row.extra_data, acceptanceId);
+        if (hit) {
+          found = {
+            text: hit.text,
+            done: hit.done,
+            ownerTitle: row.title != null ? String(row.title).trim() : '',
+          };
+          break;
+        }
+      }
+      if (!found || !found.done) {
+        const title = found?.text?.trim() || '已删除的道路验收';
+        pendingTitles.push(title);
+        pendingDetails.push({
+          kind: 'life_road_acceptance',
+          id: acceptanceId,
+          title,
+          missing: !found,
+          owner_title: found?.ownerTitle || null,
+        });
+      }
+    }
+    void needNodeIds;
   }
 
   if (pendingDetails.length === 0) return;

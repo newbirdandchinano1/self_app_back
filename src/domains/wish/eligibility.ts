@@ -28,6 +28,8 @@ export type WishBoardEligibilityCheckKind =
   | 'task'
   | 'todo'
   | 'habit'
+  | 'life_road_node'
+  | 'life_road_acceptance'
   | 'net_worth'
   | 'available_from';
 
@@ -39,6 +41,8 @@ export type WishBoardEligibilityCheck = {
   missing: boolean;
   habit_kind?: 'build' | 'break' | null;
   ineligible?: boolean;
+  /** 验收所属道路节点标题 */
+  owner_title?: string | null;
 };
 
 export type WishBoardGapGuide = {
@@ -75,9 +79,50 @@ function kindLabelZh(kind: WishBoardEligibilityCheckKind): string {
   if (kind === 'project') return '项目';
   if (kind === 'todo') return '待办';
   if (kind === 'habit') return '小习惯';
+  if (kind === 'life_road_node') return '道路节点';
+  if (kind === 'life_road_acceptance') return '道路验收';
   if (kind === 'net_worth') return '净资产';
   if (kind === 'available_from') return '开放时间';
   return '任务';
+}
+
+function findAcceptanceInExtra(
+  extraData: unknown,
+  acceptanceId: string,
+): { text: string; done: boolean } | null {
+  let obj: Record<string, unknown> = {};
+  if (extraData && typeof extraData === 'object' && !Array.isArray(extraData)) {
+    obj = extraData as Record<string, unknown>;
+  } else if (typeof extraData === 'string' && extraData.trim()) {
+    try {
+      const parsed = JSON.parse(extraData) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        obj = parsed as Record<string, unknown>;
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  const list = obj.acceptance_criteria;
+  if (!Array.isArray(list)) return null;
+  const walk = (nodes: unknown[]): { text: string; done: boolean } | null => {
+    for (const raw of nodes) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+      const o = raw as Record<string, unknown>;
+      if (String(o.id ?? '').trim() === acceptanceId) {
+        return {
+          text: String(o.text ?? '').trim() || '未知验收项',
+          done: Boolean(o.done),
+        };
+      }
+      if (Array.isArray(o.children)) {
+        const hit = walk(o.children);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  };
+  return walk(list);
 }
 
 function buildEligibilityMessage(input: {
@@ -160,6 +205,20 @@ function guideForCheck(check: WishBoardEligibilityCheck): WishBoardGapGuide {
       action_label: '去打卡',
       module_id: 'habit.detail',
       route: `/habit-detail?habitId=${encodeURIComponent(check.id)}`,
+    };
+  }
+  if (check.kind === 'life_road_node' || check.kind === 'life_road_acceptance') {
+    return {
+      kind: check.kind,
+      id: check.id,
+      title: check.title,
+      hint:
+        check.kind === 'life_road_node'
+          ? '去道路页将节点标为已抵达'
+          : '去道路页勾选完成验收',
+      action_label: '去道路',
+      module_id: 'life_road.home',
+      route: '/life-road',
     };
   }
   if (check.kind === 'project') {
@@ -342,6 +401,49 @@ export async function evaluateWishBoardEligibility(
         missing: false,
         habit_kind: habitKind,
         ineligible: !eligible,
+      });
+    }
+  }
+
+  if (
+    conditions.life_road_node_ids.length > 0 ||
+    conditions.life_road_acceptance_ids.length > 0
+  ) {
+    const [allNodes] = await db.query<RowDataPacket[]>(
+      `SELECT id, title, status, extra_data FROM life_road_nodes`,
+    );
+    const nodesById = new Map(allNodes.map((r) => [String(r.id), r]));
+    for (const nodeId of conditions.life_road_node_ids) {
+      const row = nodesById.get(nodeId);
+      checks.push({
+        kind: 'life_road_node',
+        id: nodeId,
+        title:
+          row?.title != null ? String(row.title).trim() || '未知道路节点' : '已删除的道路节点',
+        done: row != null && String(row.status) === 'arrived',
+        missing: !row,
+      });
+    }
+    for (const acceptanceId of conditions.life_road_acceptance_ids) {
+      let found: { text: string; done: boolean; ownerTitle: string } | null = null;
+      for (const row of allNodes) {
+        const hit = findAcceptanceInExtra(row.extra_data, acceptanceId);
+        if (hit) {
+          found = {
+            text: hit.text,
+            done: hit.done,
+            ownerTitle: row.title != null ? String(row.title).trim() : '',
+          };
+          break;
+        }
+      }
+      checks.push({
+        kind: 'life_road_acceptance',
+        id: acceptanceId,
+        title: found?.text?.trim() || '已删除的道路验收',
+        done: Boolean(found?.done),
+        missing: !found,
+        owner_title: found?.ownerTitle || null,
       });
     }
   }

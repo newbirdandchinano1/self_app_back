@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/gen-api-route-index.mjs",
-  "routeCount": 229,
+  "routeCount": 230,
   "routes": [
     {
       "method": "GET",
@@ -40,91 +40,91 @@
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/:domain",
-      "line": 211,
+      "line": 212,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/finance",
-      "line": 90,
+      "line": 91,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/health",
-      "line": 115,
+      "line": 116,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/life_road",
-      "line": 199,
+      "line": 200,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/memo",
-      "line": 127,
+      "line": 128,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/profile",
-      "line": 188,
+      "line": 189,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/recipe",
-      "line": 155,
+      "line": 156,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/review",
-      "line": 138,
+      "line": 139,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/tasks",
-      "line": 100,
+      "line": 101,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/wardrobe",
-      "line": 166,
+      "line": 167,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/agent/snapshot/wish",
-      "line": 177,
+      "line": 178,
       "auth": "yes",
       "file": "src/routes/app/agent.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/auth/login",
-      "line": 8,
+      "line": 10,
       "auth": "no",
       "file": "src/routes/app/auth.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/auth/me",
-      "line": 26,
+      "line": 28,
       "auth": "yes",
       "file": "src/routes/app/auth.ts"
     },
@@ -684,112 +684,119 @@
     {
       "method": "GET",
       "path": "/api/app/pages/tasks",
-      "line": 363,
+      "line": 398,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/tasks/bootstrap-v2",
-      "line": 264,
+      "line": 281,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/tasks/catalog",
-      "line": 243,
+      "line": 254,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/tasks/completion-heatmap",
-      "line": 212,
+      "line": 223,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/tasks/day-boundary",
-      "line": 329,
+      "line": 364,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "PUT",
       "path": "/api/app/pages/tasks/day-boundary",
-      "line": 342,
+      "line": 377,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/pages/tasks/frog-assign",
-      "line": 83,
+      "line": 94,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/tasks/frog-candidates",
-      "line": 67,
+      "line": 78,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/tasks/frog-schedule",
-      "line": 113,
+      "line": 124,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/pages/tasks/frog-schedule/axis",
-      "line": 129,
+      "line": 140,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/pages/tasks/frog-schedule/placement",
-      "line": 149,
+      "line": 160,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/tasks/habits-grid",
-      "line": 203,
+      "line": 214,
+      "auth": "yes",
+      "file": "src/routes/app/pages/tasks.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/app/pages/tasks/item/:id",
+      "line": 306,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/tasks/list",
-      "line": 276,
+      "line": 293,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/pages/tasks/promote-to-project",
-      "line": 289,
+      "line": 324,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/tasks/summary",
-      "line": 57,
+      "line": 68,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/tasks/tasks-overview",
-      "line": 225,
+      "line": 236,
       "auth": "yes",
       "file": "src/routes/app/pages/tasks.ts"
     },
@@ -1125,35 +1132,35 @@
     {
       "method": "GET",
       "path": "/api/app/sync/changes",
-      "line": 43,
+      "line": 48,
       "auth": "yes",
       "file": "src/routes/app/sync.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/sync/snapshot",
-      "line": 94,
+      "line": 106,
       "auth": "yes",
       "file": "src/routes/app/sync.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/sync/snapshot-meta",
-      "line": 80,
+      "line": 92,
       "auth": "yes",
       "file": "src/routes/app/sync.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/sync/stats",
-      "line": 118,
+      "line": 130,
       "auth": "yes",
       "file": "src/routes/app/sync.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/sync/stream",
-      "line": 130,
+      "line": 142,
       "auth": "yes",
       "file": "src/routes/app/sync.ts"
     },
@@ -1188,273 +1195,273 @@
     {
       "method": "GET",
       "path": "/api/app/wardrobe/body-profile",
-      "line": 531,
+      "line": 543,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "PUT",
       "path": "/api/app/wardrobe/body-profile",
-      "line": 541,
+      "line": 553,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/bootstrap",
-      "line": 54,
+      "line": 60,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/categories",
-      "line": 124,
+      "line": 130,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/wardrobe/categories",
-      "line": 144,
+      "line": 150,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "DELETE",
       "path": "/api/app/wardrobe/categories/:id",
-      "line": 187,
+      "line": 193,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "PATCH",
       "path": "/api/app/wardrobe/categories/:id",
-      "line": 166,
+      "line": 172,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/categories/with-items",
-      "line": 134,
+      "line": 140,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/closets",
-      "line": 64,
+      "line": 70,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/wardrobe/closets",
-      "line": 74,
+      "line": 80,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "DELETE",
       "path": "/api/app/wardrobe/closets/:id",
-      "line": 114,
+      "line": 120,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "PATCH",
       "path": "/api/app/wardrobe/closets/:id",
-      "line": 94,
+      "line": 100,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/items",
-      "line": 207,
+      "line": 213,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/wardrobe/items",
-      "line": 236,
+      "line": 242,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "DELETE",
       "path": "/api/app/wardrobe/items/:id",
-      "line": 275,
+      "line": 287,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/items/:id",
-      "line": 225,
+      "line": 231,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "PATCH",
       "path": "/api/app/wardrobe/items/:id",
-      "line": 261,
+      "line": 273,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "PUT",
       "path": "/api/app/wardrobe/items/:id",
-      "line": 247,
+      "line": 259,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/items/count",
-      "line": 197,
+      "line": 203,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/occasions",
-      "line": 285,
+      "line": 297,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/wardrobe/occasions",
-      "line": 295,
+      "line": 307,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "DELETE",
       "path": "/api/app/wardrobe/occasions/:id",
-      "line": 324,
+      "line": 336,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "PATCH",
       "path": "/api/app/wardrobe/occasions/:id",
-      "line": 309,
+      "line": 321,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/options",
-      "line": 468,
+      "line": 480,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/wardrobe/options",
-      "line": 481,
+      "line": 493,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "DELETE",
       "path": "/api/app/wardrobe/options/:id",
-      "line": 521,
+      "line": 533,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "PATCH",
       "path": "/api/app/wardrobe/options/:id",
-      "line": 501,
+      "line": 513,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/outfits",
-      "line": 334,
+      "line": 346,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/wardrobe/outfits",
-      "line": 358,
+      "line": 370,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "DELETE",
       "path": "/api/app/wardrobe/outfits/:id",
-      "line": 396,
+      "line": 408,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/outfits/:id",
-      "line": 348,
+      "line": 360,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "PATCH",
       "path": "/api/app/wardrobe/outfits/:id",
-      "line": 382,
+      "line": 394,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "PUT",
       "path": "/api/app/wardrobe/outfits/:id",
-      "line": 368,
+      "line": 380,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/stats/summary",
-      "line": 551,
+      "line": 563,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/wardrobe/wear/item",
-      "line": 406,
+      "line": 418,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/wear/item/:id/history",
-      "line": 454,
+      "line": 466,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "DELETE",
       "path": "/api/app/wardrobe/wear/logs/:id",
-      "line": 434,
+      "line": 446,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/wardrobe/wear/outfit",
-      "line": 420,
+      "line": 432,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/wardrobe/wear/week",
-      "line": 444,
+      "line": 456,
       "auth": "yes",
       "file": "src/routes/app/wardrobe.ts"
     },

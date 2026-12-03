@@ -6,7 +6,7 @@
 
 ## 1. 路由索引
 
-共 **229** 条（含静态页 / admin / news import）。
+共 **230** 条（含静态页 / admin / news import）。
 
 | METHOD | 路径 | 鉴权 | 源文件:行 |
 |--------|------|------|-----------|
@@ -15,19 +15,19 @@
 | GET | `/api/admin/health` | no | `src/routes/admin/index.ts:22` |
 | DELETE | `/api/admin/uploads/health-intake` | yes | `src/routes/admin/uploads.ts:35` |
 | POST | `/api/admin/uploads/health-intake` | yes | `src/routes/admin/uploads.ts:18` |
-| GET | `/api/app/agent/snapshot/:domain` | yes | `src/routes/app/agent.ts:211` |
-| GET | `/api/app/agent/snapshot/finance` | yes | `src/routes/app/agent.ts:90` |
-| GET | `/api/app/agent/snapshot/health` | yes | `src/routes/app/agent.ts:115` |
-| GET | `/api/app/agent/snapshot/life_road` | yes | `src/routes/app/agent.ts:199` |
-| GET | `/api/app/agent/snapshot/memo` | yes | `src/routes/app/agent.ts:127` |
-| GET | `/api/app/agent/snapshot/profile` | yes | `src/routes/app/agent.ts:188` |
-| GET | `/api/app/agent/snapshot/recipe` | yes | `src/routes/app/agent.ts:155` |
-| GET | `/api/app/agent/snapshot/review` | yes | `src/routes/app/agent.ts:138` |
-| GET | `/api/app/agent/snapshot/tasks` | yes | `src/routes/app/agent.ts:100` |
-| GET | `/api/app/agent/snapshot/wardrobe` | yes | `src/routes/app/agent.ts:166` |
-| GET | `/api/app/agent/snapshot/wish` | yes | `src/routes/app/agent.ts:177` |
-| POST | `/api/app/auth/login` | no | `src/routes/app/auth.ts:8` |
-| GET | `/api/app/auth/me` | yes | `src/routes/app/auth.ts:26` |
+| GET | `/api/app/agent/snapshot/:domain` | yes | `src/routes/app/agent.ts:212` |
+| GET | `/api/app/agent/snapshot/finance` | yes | `src/routes/app/agent.ts:91` |
+| GET | `/api/app/agent/snapshot/health` | yes | `src/routes/app/agent.ts:116` |
+| GET | `/api/app/agent/snapshot/life_road` | yes | `src/routes/app/agent.ts:200` |
+| GET | `/api/app/agent/snapshot/memo` | yes | `src/routes/app/agent.ts:128` |
+| GET | `/api/app/agent/snapshot/profile` | yes | `src/routes/app/agent.ts:189` |
+| GET | `/api/app/agent/snapshot/recipe` | yes | `src/routes/app/agent.ts:156` |
+| GET | `/api/app/agent/snapshot/review` | yes | `src/routes/app/agent.ts:139` |
+| GET | `/api/app/agent/snapshot/tasks` | yes | `src/routes/app/agent.ts:101` |
+| GET | `/api/app/agent/snapshot/wardrobe` | yes | `src/routes/app/agent.ts:167` |
+| GET | `/api/app/agent/snapshot/wish` | yes | `src/routes/app/agent.ts:178` |
+| POST | `/api/app/auth/login` | no | `src/routes/app/auth.ts:10` |
+| GET | `/api/app/auth/me` | yes | `src/routes/app/auth.ts:28` |
 | GET | `/api/app/calendar/tasks` | yes | `src/routes/app/calendar.ts:78` |
 | GET | `/api/app/calendar/tasks/day` | yes | `src/routes/app/calendar.ts:62` |
 | GET | `/api/app/calendar/tasks/grid` | yes | `src/routes/app/calendar.ts:46` |
@@ -107,22 +107,23 @@
 | GET | `/api/app/pages/review/monthly` | yes | `src/routes/app/review.ts:91` |
 | GET | `/api/app/pages/review/week-metrics` | yes | `src/routes/app/review.ts:105` |
 | GET | `/api/app/pages/review/weekly` | yes | `src/routes/app/review.ts:77` |
-| GET | `/api/app/pages/tasks` | yes | `src/routes/app/pages/tasks.ts:363` |
-| GET | `/api/app/pages/tasks/bootstrap-v2` | yes | `src/routes/app/pages/tasks.ts:264` |
-| GET | `/api/app/pages/tasks/catalog` | yes | `src/routes/app/pages/tasks.ts:243` |
-| GET | `/api/app/pages/tasks/completion-heatmap` | yes | `src/routes/app/pages/tasks.ts:212` |
-| GET | `/api/app/pages/tasks/day-boundary` | yes | `src/routes/app/pages/tasks.ts:329` |
-| PUT | `/api/app/pages/tasks/day-boundary` | yes | `src/routes/app/pages/tasks.ts:342` |
-| POST | `/api/app/pages/tasks/frog-assign` | yes | `src/routes/app/pages/tasks.ts:83` |
-| GET | `/api/app/pages/tasks/frog-candidates` | yes | `src/routes/app/pages/tasks.ts:67` |
-| GET | `/api/app/pages/tasks/frog-schedule` | yes | `src/routes/app/pages/tasks.ts:113` |
-| POST | `/api/app/pages/tasks/frog-schedule/axis` | yes | `src/routes/app/pages/tasks.ts:129` |
-| POST | `/api/app/pages/tasks/frog-schedule/placement` | yes | `src/routes/app/pages/tasks.ts:149` |
-| GET | `/api/app/pages/tasks/habits-grid` | yes | `src/routes/app/pages/tasks.ts:203` |
-| GET | `/api/app/pages/tasks/list` | yes | `src/routes/app/pages/tasks.ts:276` |
-| POST | `/api/app/pages/tasks/promote-to-project` | yes | `src/routes/app/pages/tasks.ts:289` |
-| GET | `/api/app/pages/tasks/summary` | yes | `src/routes/app/pages/tasks.ts:57` |
-| GET | `/api/app/pages/tasks/tasks-overview` | yes | `src/routes/app/pages/tasks.ts:225` |
+| GET | `/api/app/pages/tasks` | yes | `src/routes/app/pages/tasks.ts:398` |
+| GET | `/api/app/pages/tasks/bootstrap-v2` | yes | `src/routes/app/pages/tasks.ts:281` |
+| GET | `/api/app/pages/tasks/catalog` | yes | `src/routes/app/pages/tasks.ts:254` |
+| GET | `/api/app/pages/tasks/completion-heatmap` | yes | `src/routes/app/pages/tasks.ts:223` |
+| GET | `/api/app/pages/tasks/day-boundary` | yes | `src/routes/app/pages/tasks.ts:364` |
+| PUT | `/api/app/pages/tasks/day-boundary` | yes | `src/routes/app/pages/tasks.ts:377` |
+| POST | `/api/app/pages/tasks/frog-assign` | yes | `src/routes/app/pages/tasks.ts:94` |
+| GET | `/api/app/pages/tasks/frog-candidates` | yes | `src/routes/app/pages/tasks.ts:78` |
+| GET | `/api/app/pages/tasks/frog-schedule` | yes | `src/routes/app/pages/tasks.ts:124` |
+| POST | `/api/app/pages/tasks/frog-schedule/axis` | yes | `src/routes/app/pages/tasks.ts:140` |
+| POST | `/api/app/pages/tasks/frog-schedule/placement` | yes | `src/routes/app/pages/tasks.ts:160` |
+| GET | `/api/app/pages/tasks/habits-grid` | yes | `src/routes/app/pages/tasks.ts:214` |
+| PATCH | `/api/app/pages/tasks/item/:id` | yes | `src/routes/app/pages/tasks.ts:306` |
+| GET | `/api/app/pages/tasks/list` | yes | `src/routes/app/pages/tasks.ts:293` |
+| POST | `/api/app/pages/tasks/promote-to-project` | yes | `src/routes/app/pages/tasks.ts:324` |
+| GET | `/api/app/pages/tasks/summary` | yes | `src/routes/app/pages/tasks.ts:68` |
+| GET | `/api/app/pages/tasks/tasks-overview` | yes | `src/routes/app/pages/tasks.ts:236` |
 | POST | `/api/app/points/adjust` | yes | `src/routes/app/points.ts:120` |
 | GET | `/api/app/points/balance` | yes | `src/routes/app/points.ts:121` |
 | GET | `/api/app/points/ledger` | yes | `src/routes/app/points.ts:122` |
@@ -170,54 +171,54 @@
 | PATCH | `/api/app/review/journal` | yes | `src/routes/app/review.ts:153` |
 | GET | `/api/app/review/settings` | yes | `src/routes/app/review.ts:164` |
 | PUT | `/api/app/review/settings` | yes | `src/routes/app/review.ts:174` |
-| GET | `/api/app/sync/changes` | yes | `src/routes/app/sync.ts:43` |
-| GET | `/api/app/sync/snapshot` | yes | `src/routes/app/sync.ts:94` |
-| GET | `/api/app/sync/snapshot-meta` | yes | `src/routes/app/sync.ts:80` |
-| GET | `/api/app/sync/stats` | yes | `src/routes/app/sync.ts:118` |
-| GET | `/api/app/sync/stream` | yes | `src/routes/app/sync.ts:130` |
+| GET | `/api/app/sync/changes` | yes | `src/routes/app/sync.ts:48` |
+| GET | `/api/app/sync/snapshot` | yes | `src/routes/app/sync.ts:106` |
+| GET | `/api/app/sync/snapshot-meta` | yes | `src/routes/app/sync.ts:92` |
+| GET | `/api/app/sync/stats` | yes | `src/routes/app/sync.ts:130` |
+| GET | `/api/app/sync/stream` | yes | `src/routes/app/sync.ts:142` |
 | GET | `/api/app/tables` | yes | `src/routes/app/crud.ts:42` |
 | GET | `/api/app/trendradar/news` | yes | `src/routes/app/trendradar.ts:72` |
 | GET | `/api/app/trendradar/reports` | yes | `src/routes/app/trendradar.ts:57` |
 | POST | `/api/app/trendradar/webhook` | no | `src/routes/app/trendradar.ts:34` |
-| GET | `/api/app/wardrobe/body-profile` | yes | `src/routes/app/wardrobe.ts:531` |
-| PUT | `/api/app/wardrobe/body-profile` | yes | `src/routes/app/wardrobe.ts:541` |
-| GET | `/api/app/wardrobe/bootstrap` | yes | `src/routes/app/wardrobe.ts:54` |
-| GET | `/api/app/wardrobe/categories` | yes | `src/routes/app/wardrobe.ts:124` |
-| POST | `/api/app/wardrobe/categories` | yes | `src/routes/app/wardrobe.ts:144` |
-| DELETE | `/api/app/wardrobe/categories/:id` | yes | `src/routes/app/wardrobe.ts:187` |
-| PATCH | `/api/app/wardrobe/categories/:id` | yes | `src/routes/app/wardrobe.ts:166` |
-| GET | `/api/app/wardrobe/categories/with-items` | yes | `src/routes/app/wardrobe.ts:134` |
-| GET | `/api/app/wardrobe/closets` | yes | `src/routes/app/wardrobe.ts:64` |
-| POST | `/api/app/wardrobe/closets` | yes | `src/routes/app/wardrobe.ts:74` |
-| DELETE | `/api/app/wardrobe/closets/:id` | yes | `src/routes/app/wardrobe.ts:114` |
-| PATCH | `/api/app/wardrobe/closets/:id` | yes | `src/routes/app/wardrobe.ts:94` |
-| GET | `/api/app/wardrobe/items` | yes | `src/routes/app/wardrobe.ts:207` |
-| POST | `/api/app/wardrobe/items` | yes | `src/routes/app/wardrobe.ts:236` |
-| DELETE | `/api/app/wardrobe/items/:id` | yes | `src/routes/app/wardrobe.ts:275` |
-| GET | `/api/app/wardrobe/items/:id` | yes | `src/routes/app/wardrobe.ts:225` |
-| PATCH | `/api/app/wardrobe/items/:id` | yes | `src/routes/app/wardrobe.ts:261` |
-| PUT | `/api/app/wardrobe/items/:id` | yes | `src/routes/app/wardrobe.ts:247` |
-| GET | `/api/app/wardrobe/items/count` | yes | `src/routes/app/wardrobe.ts:197` |
-| GET | `/api/app/wardrobe/occasions` | yes | `src/routes/app/wardrobe.ts:285` |
-| POST | `/api/app/wardrobe/occasions` | yes | `src/routes/app/wardrobe.ts:295` |
-| DELETE | `/api/app/wardrobe/occasions/:id` | yes | `src/routes/app/wardrobe.ts:324` |
-| PATCH | `/api/app/wardrobe/occasions/:id` | yes | `src/routes/app/wardrobe.ts:309` |
-| GET | `/api/app/wardrobe/options` | yes | `src/routes/app/wardrobe.ts:468` |
-| POST | `/api/app/wardrobe/options` | yes | `src/routes/app/wardrobe.ts:481` |
-| DELETE | `/api/app/wardrobe/options/:id` | yes | `src/routes/app/wardrobe.ts:521` |
-| PATCH | `/api/app/wardrobe/options/:id` | yes | `src/routes/app/wardrobe.ts:501` |
-| GET | `/api/app/wardrobe/outfits` | yes | `src/routes/app/wardrobe.ts:334` |
-| POST | `/api/app/wardrobe/outfits` | yes | `src/routes/app/wardrobe.ts:358` |
-| DELETE | `/api/app/wardrobe/outfits/:id` | yes | `src/routes/app/wardrobe.ts:396` |
-| GET | `/api/app/wardrobe/outfits/:id` | yes | `src/routes/app/wardrobe.ts:348` |
-| PATCH | `/api/app/wardrobe/outfits/:id` | yes | `src/routes/app/wardrobe.ts:382` |
-| PUT | `/api/app/wardrobe/outfits/:id` | yes | `src/routes/app/wardrobe.ts:368` |
-| GET | `/api/app/wardrobe/stats/summary` | yes | `src/routes/app/wardrobe.ts:551` |
-| POST | `/api/app/wardrobe/wear/item` | yes | `src/routes/app/wardrobe.ts:406` |
-| GET | `/api/app/wardrobe/wear/item/:id/history` | yes | `src/routes/app/wardrobe.ts:454` |
-| DELETE | `/api/app/wardrobe/wear/logs/:id` | yes | `src/routes/app/wardrobe.ts:434` |
-| POST | `/api/app/wardrobe/wear/outfit` | yes | `src/routes/app/wardrobe.ts:420` |
-| GET | `/api/app/wardrobe/wear/week` | yes | `src/routes/app/wardrobe.ts:444` |
+| GET | `/api/app/wardrobe/body-profile` | yes | `src/routes/app/wardrobe.ts:543` |
+| PUT | `/api/app/wardrobe/body-profile` | yes | `src/routes/app/wardrobe.ts:553` |
+| GET | `/api/app/wardrobe/bootstrap` | yes | `src/routes/app/wardrobe.ts:60` |
+| GET | `/api/app/wardrobe/categories` | yes | `src/routes/app/wardrobe.ts:130` |
+| POST | `/api/app/wardrobe/categories` | yes | `src/routes/app/wardrobe.ts:150` |
+| DELETE | `/api/app/wardrobe/categories/:id` | yes | `src/routes/app/wardrobe.ts:193` |
+| PATCH | `/api/app/wardrobe/categories/:id` | yes | `src/routes/app/wardrobe.ts:172` |
+| GET | `/api/app/wardrobe/categories/with-items` | yes | `src/routes/app/wardrobe.ts:140` |
+| GET | `/api/app/wardrobe/closets` | yes | `src/routes/app/wardrobe.ts:70` |
+| POST | `/api/app/wardrobe/closets` | yes | `src/routes/app/wardrobe.ts:80` |
+| DELETE | `/api/app/wardrobe/closets/:id` | yes | `src/routes/app/wardrobe.ts:120` |
+| PATCH | `/api/app/wardrobe/closets/:id` | yes | `src/routes/app/wardrobe.ts:100` |
+| GET | `/api/app/wardrobe/items` | yes | `src/routes/app/wardrobe.ts:213` |
+| POST | `/api/app/wardrobe/items` | yes | `src/routes/app/wardrobe.ts:242` |
+| DELETE | `/api/app/wardrobe/items/:id` | yes | `src/routes/app/wardrobe.ts:287` |
+| GET | `/api/app/wardrobe/items/:id` | yes | `src/routes/app/wardrobe.ts:231` |
+| PATCH | `/api/app/wardrobe/items/:id` | yes | `src/routes/app/wardrobe.ts:273` |
+| PUT | `/api/app/wardrobe/items/:id` | yes | `src/routes/app/wardrobe.ts:259` |
+| GET | `/api/app/wardrobe/items/count` | yes | `src/routes/app/wardrobe.ts:203` |
+| GET | `/api/app/wardrobe/occasions` | yes | `src/routes/app/wardrobe.ts:297` |
+| POST | `/api/app/wardrobe/occasions` | yes | `src/routes/app/wardrobe.ts:307` |
+| DELETE | `/api/app/wardrobe/occasions/:id` | yes | `src/routes/app/wardrobe.ts:336` |
+| PATCH | `/api/app/wardrobe/occasions/:id` | yes | `src/routes/app/wardrobe.ts:321` |
+| GET | `/api/app/wardrobe/options` | yes | `src/routes/app/wardrobe.ts:480` |
+| POST | `/api/app/wardrobe/options` | yes | `src/routes/app/wardrobe.ts:493` |
+| DELETE | `/api/app/wardrobe/options/:id` | yes | `src/routes/app/wardrobe.ts:533` |
+| PATCH | `/api/app/wardrobe/options/:id` | yes | `src/routes/app/wardrobe.ts:513` |
+| GET | `/api/app/wardrobe/outfits` | yes | `src/routes/app/wardrobe.ts:346` |
+| POST | `/api/app/wardrobe/outfits` | yes | `src/routes/app/wardrobe.ts:370` |
+| DELETE | `/api/app/wardrobe/outfits/:id` | yes | `src/routes/app/wardrobe.ts:408` |
+| GET | `/api/app/wardrobe/outfits/:id` | yes | `src/routes/app/wardrobe.ts:360` |
+| PATCH | `/api/app/wardrobe/outfits/:id` | yes | `src/routes/app/wardrobe.ts:394` |
+| PUT | `/api/app/wardrobe/outfits/:id` | yes | `src/routes/app/wardrobe.ts:380` |
+| GET | `/api/app/wardrobe/stats/summary` | yes | `src/routes/app/wardrobe.ts:563` |
+| POST | `/api/app/wardrobe/wear/item` | yes | `src/routes/app/wardrobe.ts:418` |
+| GET | `/api/app/wardrobe/wear/item/:id/history` | yes | `src/routes/app/wardrobe.ts:466` |
+| DELETE | `/api/app/wardrobe/wear/logs/:id` | yes | `src/routes/app/wardrobe.ts:446` |
+| POST | `/api/app/wardrobe/wear/outfit` | yes | `src/routes/app/wardrobe.ts:432` |
+| GET | `/api/app/wardrobe/wear/week` | yes | `src/routes/app/wardrobe.ts:456` |
 | GET | `/api/app/wish-board/items` | yes | `src/routes/app/wish-board.ts:29` |
 | POST | `/api/app/wish-board/items` | yes | `src/routes/app/wish-board.ts:39` |
 | DELETE | `/api/app/wish-board/items/:id` | yes | `src/routes/app/wish-board.ts:173` |
@@ -242,7 +243,7 @@
 
 ### 常用速查
 
-- ✓ `/api/app/pages/tasks`（命中 16）
+- ✓ `/api/app/pages/tasks`（命中 17）
 - ✓ `/api/app/sync/changes`（命中 1）
 - ✓ `/api/app/sync/stream`（命中 1）
 - ✓ `/api/app/data/:table`（命中 6）
