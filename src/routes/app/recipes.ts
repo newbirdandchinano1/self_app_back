@@ -404,6 +404,8 @@ router.post('/recipes', async (req, res, next) => {
         steps_json: body.steps_json,
         notes: body.notes,
         finished_image_uri: body.finished_image_uri,
+        times_cooked: body.times_cooked,
+        last_cooked_at: body.last_cooked_at,
       },
       syncWriteOptionsFromReq(req),
     );
@@ -426,6 +428,8 @@ router.put('/recipes/:id', async (req, res, next) => {
         steps_json: body.steps_json,
         notes: body.notes,
         finished_image_uri: body.finished_image_uri,
+        times_cooked: body.times_cooked,
+        last_cooked_at: body.last_cooked_at,
       },
       syncWriteOptionsFromReq(req),
     );

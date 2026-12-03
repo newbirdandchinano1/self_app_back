@@ -339,13 +339,17 @@ export async function getTableSnapshotMeta(tableName: string): Promise<TableSnap
   return getTableFilteredSnapshotMeta(tableName);
 }
 
-export async function getRecord(tableName: string, pkValue: string) {
+export async function getRecord(
+  tableName: string,
+  pkValue: string,
+): Promise<Record<string, unknown> | null> {
   const table = assertTable(tableName);
 
   // GET 可委托 points domain 开空钱包；通用写路径已禁写 points_wallet，禁止在此改余额语义
   if (table === 'points_wallet' && pkValue === 'default') {
     const { getOrCreateDefaultWallet } = await import('../../domains/points/points.js');
-    return getOrCreateDefaultWallet();
+    // PointsWalletRecord 无 index signature；展开为普通对象，避免污染所有 getRecord 调用方
+    return { ...(await getOrCreateDefaultWallet()) };
   }
 
   const meta = await getTableMeta(table);

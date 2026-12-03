@@ -261,6 +261,10 @@ export type UpdateMemoInput = {
   dimension_id?: unknown;
   linked_task_id?: unknown;
   is_pinned?: unknown;
+  /** 客户端 AI 回退落库；传 null/空串可清空 */
+  ai_evaluation?: unknown;
+  ai_suggestions?: unknown;
+  ai_review_at?: unknown;
 };
 
 /** 修改备忘 */
@@ -305,6 +309,30 @@ export async function updateMemo(
   if (input.is_pinned !== undefined) {
     updates.push('is_pinned = ?');
     values.push(coercePinned(input.is_pinned));
+  }
+  if (input.ai_evaluation !== undefined) {
+    updates.push('ai_evaluation = ?');
+    values.push(
+      input.ai_evaluation == null || input.ai_evaluation === ''
+        ? null
+        : asTrimmedString(input.ai_evaluation) || null,
+    );
+  }
+  if (input.ai_suggestions !== undefined) {
+    updates.push('ai_suggestions = ?');
+    values.push(
+      input.ai_suggestions == null || input.ai_suggestions === ''
+        ? null
+        : asTrimmedString(input.ai_suggestions) || null,
+    );
+  }
+  if (input.ai_review_at !== undefined) {
+    updates.push('ai_review_at = ?');
+    values.push(
+      input.ai_review_at == null || input.ai_review_at === ''
+        ? null
+        : asTrimmedString(input.ai_review_at) || null,
+    );
   }
 
   const now = nowUtcMysql();

@@ -70,6 +70,9 @@ router.put('/memos/:id', async (req, res, next) => {
         body: body.body,
         linked_task_id: body.linked_task_id,
         is_pinned: body.is_pinned,
+        ai_evaluation: body.ai_evaluation,
+        ai_suggestions: body.ai_suggestions,
+        ai_review_at: body.ai_review_at,
       },
       syncWriteOptionsFromReq(req),
     );
