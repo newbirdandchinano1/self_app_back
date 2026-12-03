@@ -18,6 +18,10 @@ export type FrogAssignResult = {
   extra_data: string | null;
   assignedDates: string[];
   updated_at: string;
+  /** 事务内 stamp 后的版本；客户端以此确认后端已落库 */
+  server_rev: number;
+  /** 恒 true：HTTP code=0 且本字段存在才算指派成功 */
+  persisted: true;
 };
 
 export type FrogCandidateItem = {

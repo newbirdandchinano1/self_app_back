@@ -196,6 +196,8 @@ export async function assignOrUnassignFrog(input: FrogAssignInput): Promise<Frog
         extra_data: nextExtra,
         assignedDates: collectFrogAssignedDates(nextExtra),
         updated_at: now,
+        server_rev: stamp.serverRev,
+        persisted: true as const,
       };
     }
 
@@ -237,6 +239,8 @@ export async function assignOrUnassignFrog(input: FrogAssignInput): Promise<Frog
       extra_data: nextExtra,
       assignedDates: collectFrogAssignedDates(nextExtra),
       updated_at: now,
+      server_rev: stamp.serverRev,
+      persisted: true as const,
     };
   });
 }
