@@ -3,7 +3,7 @@
  * 形状见 API_CONTRACT §2.2「校验失败」。
  */
 import type { Response } from 'express';
-import type { ZodType } from 'zod';
+import type { ZodTypeAny, z } from 'zod';
 import { ZodError } from 'zod';
 import { ApiErrorCode } from '../utils/api-error-codes.js';
 import { fail } from '../utils/response.js';
@@ -39,8 +39,14 @@ export type ParseOk<T> = { ok: true; data: T };
 export type ParseFail = { ok: false; issues: ApiValidationIssue[] };
 export type ParseResult<T> = ParseOk<T> | ParseFail;
 
-/** 用 zod schema 解析；失败不抛，返回 issues（供路由 failValidation）。 */
-export function parseWithSchema<T>(schema: ZodType<T>, input: unknown): ParseResult<T> {
+/**
+ * 用 zod schema 解析；失败不抛，返回 issues（供路由 failValidation）。
+ * 用 ZodTypeAny + z.infer，避免 ZodEffects（preprocess）经 ZodType<T> 把 output 推成 unknown。
+ */
+export function parseWithSchema<S extends ZodTypeAny>(
+  schema: S,
+  input: unknown,
+): ParseResult<z.infer<S>> {
   const result = schema.safeParse(input);
   if (result.success) return { ok: true, data: result.data };
   return { ok: false, issues: zodIssuesFromError(result.error) };
