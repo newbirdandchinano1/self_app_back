@@ -229,24 +229,8 @@ export async function normalizeWriteData(
     result.priority = clampEisenhowerPriority(result.priority);
   }
 
-  // 任务：验收标准优先；备注并入 description 后清空 note
-  if (table === 'tasks' && meta.columns.includes('description') && meta.columns.includes('note')) {
-    if (isCreate || 'description' in result || 'note' in result) {
-      const hasDesc = 'description' in result;
-      const hasNote = 'note' in result;
-      let description =
-        hasDesc && result.description != null && result.description !== ''
-          ? String(result.description)
-          : null;
-      const note =
-        hasNote && result.note != null && result.note !== '' ? String(result.note) : null;
-      if (!description && note) description = note;
-      if (isCreate || hasDesc || hasNote) {
-        if (description != null) result.description = description;
-        result.note = null;
-      }
-    }
-  }
+  // tasks.note / tasks.description 分列保留：
+  // description = 长期验收文案；note = 普通备注。禁止再把 note 并进 description 后清空。
 
   if (table === 'users' && meta.columns.includes('persona_portrait') && 'persona_portrait' in result) {
     result.persona_portrait = normalizePersonaPortrait(result.persona_portrait);
