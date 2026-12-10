@@ -11,6 +11,7 @@ import { ensureInboxCatalogSeed } from './domains/tasks/catalog.js';
 import { ensureHealthIntakeUploadDir } from './domains/health/intake-upload.js';
 import { startSyncChangeLogCleanupScheduler } from './platform/sync/sync-change-log-cleanup.js';
 import { startReminderDispatchScheduler } from './platform/reminders/dispatch.js';
+import { startHealthAiSupplementNudgeScheduler } from './domains/health/ai-supplement-nudge-scheduler.js';
 
 async function waitForDb(maxAttempts = 30, intervalMs = 2000): Promise<void> {
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -49,6 +50,7 @@ async function bootstrap() {
   }
 
   startReminderDispatchScheduler();
+  startHealthAiSupplementNudgeScheduler();
 }
 
 bootstrap()

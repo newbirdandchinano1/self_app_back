@@ -84,3 +84,13 @@ export async function agentAnalyzeMemoReview(memoContextText: string): Promise<{
     memo_context_text: memoContextText,
   });
 }
+
+/** 健康日缺口 → 最紧迫补充要素 + 短建议（只读；复用 Agent food/daily-wrapup） */
+export async function agentFoodDailyWrapup(contextBlock: string): Promise<{
+  title: string;
+  body: string;
+}> {
+  return agentAiPost('/api/v1/ai/food/daily-wrapup', {
+    context_block: contextBlock,
+  });
+}

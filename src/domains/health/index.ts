@@ -25,3 +25,6 @@ export {
   upsertIntakeTargets,
   type UpsertIntakeTargetsInput,
 } from './targets-commands.js';
+
+export { runHealthAiSupplementNudge } from './ai-supplement-nudge.js';
+export { startHealthAiSupplementNudgeScheduler } from './ai-supplement-nudge-scheduler.js';
