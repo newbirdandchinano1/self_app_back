@@ -7,7 +7,6 @@ import { parseBoolQuery, parseIntQuery, parseStringQuery } from './pages/query.j
 import {
   FinancePageError,
   getFinanceAccountDetail,
-  getFinanceCashFlow,
   getFinanceCatalog,
   getFinanceDailySummaries,
   getFinanceHome,
@@ -189,17 +188,7 @@ router.get('/pages/finance/account-detail', async (req, res, next) => {
   }
 });
 
-/** GET /pages/finance/cash-flow — 现金流台账 */
-router.get('/pages/finance/cash-flow', async (_req, res, next) => {
-  try {
-    const data = await getFinanceCashFlow();
-    success(res, data);
-  } catch (err) {
-    handleFinanceError(err, res, next);
-  }
-});
-
-/** GET /pages/finance/insights — 现金流洞察聚合（不回传全量流水） */
+/** GET /pages/finance/insights — 财务洞察聚合（不回传全量流水） */
 router.get('/pages/finance/insights', async (req, res, next) => {
   try {
     const data = await getFinanceInsights({

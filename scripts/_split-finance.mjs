@@ -304,7 +304,6 @@ export {
 
 export {
   getFinanceAccountDetail,
-  getFinanceCashFlow,
   getFinanceDailySummaries,
   getFinanceTransactions,
 } from './txns.js';

@@ -58,17 +58,13 @@ export const ADMIN_MODULES: readonly AdminModuleDef[] = [
   {
     id: 'finance',
     title: '财务模块',
-    /** 前缀 finance_* = 权威账本；cash_flow_* / savings_* = 卫星能力（规划台账 / 心愿储蓄） */
+    /** 前缀 finance_* = 权威账本；savings_* = 卫星能力（心愿储蓄） */
     tables: [
       'finance_account_types',
       'finance_accounts',
       'finance_flow_categories',
       'finance_scheduled_expenses',
       'finance_transactions',
-      'cash_flow_profile',
-      'cash_flow_incomes',
-      'cash_flow_expense_lines',
-      'cash_flow_holdings',
       'savings_plans',
       'savings_plan_deposits',
     ],

@@ -198,29 +198,3 @@ export async function getFinanceAccountDetail(params: FinanceAccountDetailParams
     meta: { serverTime: serverNowIso() },
   };
 }
-
-export async function getFinanceCashFlow() {
-  const [profileRows, incomes, holdings, expenseLines] = await Promise.all([
-    (async () => {
-      const { meta, columns } = await loadMeta('cash_flow_profile');
-      const [rows] = await db.query<RowDataPacket[]>(
-        `SELECT ${selectSql(meta)} FROM cash_flow_profile
-         WHERE ${activeWhereSql(columns)} AND id = 'default'
-         LIMIT 1`,
-      );
-      const row = rows[0] as Record<string, unknown> | undefined;
-      return row ? formatFinanceRow(row, 'cash_flow_profile') : null;
-    })(),
-    loadSortedRows('cash_flow_incomes', 'sort_order ASC, name ASC, id ASC'),
-    loadSortedRows('cash_flow_holdings', 'sort_order ASC, name ASC, id ASC'),
-    loadSortedRows('cash_flow_expense_lines', 'sort_order ASC, name ASC, id ASC'),
-  ]);
-
-  return {
-    profile: profileRows,
-    incomes,
-    holdings,
-    expenseLines,
-    meta: { serverTime: serverNowIso() },
-  };
-}

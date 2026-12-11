@@ -16,8 +16,8 @@ const MODULES = ADMIN_MODULES.filter((m) => m.tables.length > 0).map((m) => ({
 
 const TABLE_LABELS: Record<string, string> = {
   admin_users: '管理员',
-  app_meta: '应用元数据', app_settings: '应用设置', cash_flow_expense_lines: '现金流支出项',
-  cash_flow_holdings: '现金流持仓', cash_flow_incomes: '现金流收入', cash_flow_profile: '现金流配置',
+  app_meta: '应用元数据', app_settings: '应用设置',
+
   daily_review_journal: '每日复盘', finance_account_types: '财务账户类型',
   finance_accounts: '财务账户', finance_flow_categories: '财务流水分类', finance_transactions: '财务交易',
   finance_scheduled_expenses: '财务定时支出',
@@ -568,7 +568,7 @@ async function request(path, options = {}) {
 
 ## 9. 财务页专用接口
 
-财务 Tab（\`tabs/finance\`）**只走下列专用接口**，不要再为首页 / 统计 / 日历 / 资产降级到 \`GET /api/data/finance_*\` 或 \`cash_flow_*\` 通用 List。写入仍走 \`POST/PUT/PATCH/DELETE /api/data/{table}\`。
+财务 Tab（\`tabs/finance\`）**只走下列专用接口**，不要再为首页 / 统计 / 日历 / 资产降级到 \`GET /api/data/finance_*\`。写入仍走 \`POST/PUT/PATCH/DELETE /api/data/{table}\`。
 
 账户 \`balance\` / \`netWorth\` 由服务端按**全量**未删除流水汇总：\`income\` +|amt|，\`expense\` -|amt|，\`transfer\` 看 \`extra_data.transfer_leg\`（\`in\` 加 / \`out\` 或缺省减）。净资产排除 \`extra_data.exclude_from_total_assets === true\` 的账户。\`happened_at\` 按墙上时钟比较，禁止当 UTC 再加偏移。
 
@@ -580,7 +580,6 @@ async function request(path, options = {}) {
 | \`GET /api/pages/finance/transactions\` | 统计 / 日历单日；\`start\`+\`end\`，可选 \`accountId\` / \`excludeCorrections\`，分页直到 \`totalPages\` |
 | \`GET /api/pages/finance/daily-summaries\` | 日历月网格：按日 income/expense/net，**不计转账** |
 | \`GET /api/pages/finance/account-detail\` | \`accountId\` 或 \`accountName\`；账户（含余额）+ 该账户全历史流水 |
-| \`GET /api/pages/finance/cash-flow\` | 现金流台账：\`profile\` / \`incomes\` / \`holdings\` / \`expenseLines\` |
 | \`GET /api/pages/finance/insights\` | 洞察：\`monthly\` / \`categoryTop\` / \`monthEndNetWorth\`，不回传全量流水 |
 
 **home Query**：\`logicalToday\` / \`dayBoundaryHour\` / \`dayBoundaryMinute\` / \`historyDays\`（默认 2）/ \`daysBack\`（默认 90）/ \`budgetRefreshDay\`（1–31）。
@@ -607,3 +606,4 @@ console.log('API.md generated, bytes:', out.length);
 
 await loadSchema();
 generate();
+

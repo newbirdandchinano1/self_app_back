@@ -79,7 +79,6 @@
 | GET | `/api/app/news/items` | yes | `src/routes/app/news.ts:58` |
 | GET | `/api/app/news/latest` | yes | `src/routes/app/news.ts:43` |
 | GET | `/api/app/pages/finance/account-detail` | yes | `src/routes/app/finance.ts:180` |
-| GET | `/api/app/pages/finance/cash-flow` | yes | `src/routes/app/finance.ts:193` |
 | GET | `/api/app/pages/finance/catalog` | yes | `src/routes/app/finance.ts:72` |
 | GET | `/api/app/pages/finance/daily-summaries` | yes | `src/routes/app/finance.ts:164` |
 | GET | `/api/app/pages/finance/home` | yes | `src/routes/app/finance.ts:56` |
@@ -259,10 +258,6 @@
 | `admin_users` | 是 | A | 允许 POST/PUT/PATCH/DELETE /api/app/data/admin_users（类 A） |
 | `app_meta` | 是 | A | 允许 POST/PUT/PATCH/DELETE /api/app/data/app_meta（类 A） |
 | `app_settings` | 是 | A | 允许 POST/PUT/PATCH/DELETE /api/app/data/app_settings（类 A） |
-| `cash_flow_expense_lines` | 是 | A | 允许 POST/PUT/PATCH/DELETE /api/app/data/cash_flow_expense_lines（类 A） |
-| `cash_flow_holdings` | 是 | A | 允许 POST/PUT/PATCH/DELETE /api/app/data/cash_flow_holdings（类 A） |
-| `cash_flow_incomes` | 是 | A | 允许 POST/PUT/PATCH/DELETE /api/app/data/cash_flow_incomes（类 A） |
-| `cash_flow_profile` | 是 | A | 允许 POST/PUT/PATCH/DELETE /api/app/data/cash_flow_profile（类 A） |
 | `daily_review_journal` | 是 | A | 允许 POST/PUT/PATCH/DELETE /api/app/data/daily_review_journal（类 A） |
 | `finance_account_types` | 是 | A | 允许 POST/PUT/PATCH/DELETE /api/app/data/finance_account_types（类 A） |
 | `finance_accounts` | 是 | A | 允许 POST/PUT/PATCH/DELETE /api/app/data/finance_accounts（类 A） |

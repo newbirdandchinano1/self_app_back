@@ -487,13 +487,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/app/pages/finance/cash-flow",
-      "line": 193,
-      "auth": "yes",
-      "file": "src/routes/app/finance.ts"
-    },
-    {
-      "method": "GET",
       "path": "/api/app/pages/finance/catalog",
       "line": 72,
       "auth": "yes",
@@ -1631,30 +1624,6 @@
       "genericWrite": true,
       "class": "A",
       "dedicatedOrNote": "允许 POST/PUT/PATCH/DELETE /api/app/data/app_settings（类 A）"
-    },
-    {
-      "table": "cash_flow_expense_lines",
-      "genericWrite": true,
-      "class": "A",
-      "dedicatedOrNote": "允许 POST/PUT/PATCH/DELETE /api/app/data/cash_flow_expense_lines（类 A）"
-    },
-    {
-      "table": "cash_flow_holdings",
-      "genericWrite": true,
-      "class": "A",
-      "dedicatedOrNote": "允许 POST/PUT/PATCH/DELETE /api/app/data/cash_flow_holdings（类 A）"
-    },
-    {
-      "table": "cash_flow_incomes",
-      "genericWrite": true,
-      "class": "A",
-      "dedicatedOrNote": "允许 POST/PUT/PATCH/DELETE /api/app/data/cash_flow_incomes（类 A）"
-    },
-    {
-      "table": "cash_flow_profile",
-      "genericWrite": true,
-      "class": "A",
-      "dedicatedOrNote": "允许 POST/PUT/PATCH/DELETE /api/app/data/cash_flow_profile（类 A）"
     },
     {
       "table": "daily_review_journal",

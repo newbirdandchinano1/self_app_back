@@ -2,17 +2,13 @@
  * 允许通过 API 操作的表白名单。
  *
  * 财务权威账本：`finance_*`（账户 / 流水 / 分类 / 定时支出）。
- * 卫星能力（非第二套账本）：`cash_flow_*`、`savings_*`。
+ * 卫星能力（非第二套账本）：`savings_*`。
  * 已下线遗留表：`accounts`、`account_transactions`（勿再加回白名单）。
  */
 export const ALLOWED_TABLES = [
   'admin_users',
   'app_meta',
   'app_settings',
-  'cash_flow_expense_lines',
-  'cash_flow_holdings',
-  'cash_flow_incomes',
-  'cash_flow_profile',
   'daily_review_journal',
   'finance_account_types',
   'finance_accounts',
@@ -370,10 +366,6 @@ export const GENERIC_WRITE_ALLOWED_TABLES = {
   admin_users: 'A',
   app_meta: 'A',
   app_settings: 'A',
-  cash_flow_expense_lines: 'A',
-  cash_flow_holdings: 'A',
-  cash_flow_incomes: 'A',
-  cash_flow_profile: 'A',
   daily_review_journal: 'A',
   finance_account_types: 'A',
   finance_accounts: 'A',
