@@ -55,7 +55,7 @@ const SCOPE_TABLE = {
   },
 };
 
-const MODULE_KEYS = ['health', 'tasks', 'finance', 'routine', 'defects', 'ideas'] as const;
+const MODULE_KEYS = ['health', 'tasks', 'finance', 'life_road', 'my_review'] as const;
 
 function quoteIdent(name: string): string {
   return `\`${name.replace(/`/g, '``')}\``;

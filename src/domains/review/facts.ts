@@ -68,31 +68,34 @@ export type ReviewDayFacts = {
 
 const BUILTIN_COLUMN_IDS: Record<
   ReviewFactsScope,
-  { health: string; tasks: string; finance: string; routine: string; defects: string; ideas: string }
+  {
+    health: string;
+    tasks: string;
+    finance: string;
+    life_road: string;
+    my_review: string;
+  }
 > = {
   daily: {
     health: 'rc_daily_health',
     tasks: 'rc_daily_tasks',
     finance: 'rc_daily_finance',
-    routine: 'rc_daily_routine',
-    defects: 'rc_daily_defects',
-    ideas: 'rc_daily_ideas',
+    life_road: 'rc_daily_life_road',
+    my_review: 'rc_daily_my_review',
   },
   weekly: {
     health: 'rc_weekly_health',
     tasks: 'rc_weekly_tasks',
     finance: 'rc_weekly_finance',
-    routine: 'rc_weekly_routine',
-    defects: 'rc_weekly_defects',
-    ideas: 'rc_weekly_ideas',
+    life_road: 'rc_weekly_life_road',
+    my_review: 'rc_weekly_my_review',
   },
   monthly: {
     health: 'rc_monthly_health',
     tasks: 'rc_monthly_tasks',
     finance: 'rc_monthly_finance',
-    routine: 'rc_monthly_routine',
-    defects: 'rc_monthly_defects',
-    ideas: 'rc_monthly_ideas',
+    life_road: 'rc_monthly_life_road',
+    my_review: 'rc_monthly_my_review',
   },
 };
 
