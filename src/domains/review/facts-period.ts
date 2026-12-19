@@ -214,10 +214,53 @@ function resolveSeriesGrain(
   return dayCount <= 10 ? 'day' : 'week';
 }
 
+type TaskDayIndex = {
+  /** frogDates 命中 → 按日 */
+  frogsByDay: Map<string, TaskCacheRow[]>;
+  /** 独立待办（无 project / parent） */
+  standalone: TaskCacheRow[];
+  /** 区间内完成的项目任务 → doneDay → rows（作青蛙补记） */
+  projectDoneByDay: Map<string, TaskCacheRow[]>;
+};
+
+/** 一次扫 tasks，避免 days×tasks 全量三轮 */
+function buildTaskDayIndex(
+  tasks: TaskCacheRow[],
+  daySet: ReadonlySet<string>,
+  boundary: TasksDayBoundary,
+): TaskDayIndex {
+  const frogsByDay = new Map<string, TaskCacheRow[]>();
+  const projectDoneByDay = new Map<string, TaskCacheRow[]>();
+  const standalone: TaskCacheRow[] = [];
+
+  for (const row of tasks) {
+    const isStandalone = row.project_id == null && row.parent_task_id == null;
+    if (isStandalone) standalone.push(row);
+
+    for (const d of row.frogDates) {
+      if (!daySet.has(d)) continue;
+      const list = frogsByDay.get(d);
+      if (list) list.push(row);
+      else frogsByDay.set(d, [row]);
+    }
+
+    if (!isStandalone && row.status === 'done' && row.completed_at) {
+      const doneDay =
+        getLogicalYmdFromCreatedAt(row.completed_at, boundary) ?? row.completed_at.slice(0, 10);
+      if (!daySet.has(doneDay)) continue;
+      const list = projectDoneByDay.get(doneDay);
+      if (list) list.push(row);
+      else projectDoneByDay.set(doneDay, [row]);
+    }
+  }
+
+  return { frogsByDay, standalone, projectDoneByDay };
+}
+
 function assembleDayFacts(params: {
   day: string;
   boundary: TasksDayBoundary;
-  tasks: TaskCacheRow[];
+  taskIndex: TaskDayIndex;
   habits: HabitRow[];
   checkIns: Map<CheckInKey, number>;
   healthByDay: Map<string, HealthDayAgg>;
@@ -229,7 +272,7 @@ function assembleDayFacts(params: {
   const {
     day,
     boundary,
-    tasks,
+    taskIndex,
     habits,
     checkIns,
     healthByDay,
@@ -259,8 +302,7 @@ function assembleDayFacts(params: {
   const seenFrog = new Set<string>();
   const seenTodo = new Set<string>();
 
-  for (const row of tasks) {
-    if (!row.frogDates.includes(day)) continue;
+  for (const row of taskIndex.frogsByDay.get(day) ?? []) {
     if (seenFrog.has(row.id)) continue;
     seenFrog.add(row.id);
     frogs.push({
@@ -271,7 +313,7 @@ function assembleDayFacts(params: {
     });
   }
 
-  for (const row of tasks) {
+  for (const row of taskIndex.standalone) {
     if (seenFrog.has(row.id) || seenTodo.has(row.id)) continue;
     const task: CalendarTaskRow = {
       id: row.id,
@@ -297,13 +339,8 @@ function assembleDayFacts(params: {
     });
   }
 
-  for (const row of tasks) {
+  for (const row of taskIndex.projectDoneByDay.get(day) ?? []) {
     if (seenFrog.has(row.id) || seenTodo.has(row.id)) continue;
-    if (row.status !== 'done' || !row.completed_at) continue;
-    const doneDay =
-      getLogicalYmdFromCreatedAt(row.completed_at, boundary) ?? row.completed_at.slice(0, 10);
-    if (doneDay !== day) continue;
-    if (row.project_id == null && row.parent_task_id == null) continue;
     seenFrog.add(row.id);
     frogs.push({
       kind: 'frog',
@@ -368,6 +405,33 @@ function assembleDayFacts(params: {
   return out;
 }
 
+/** 区间内可能命中的任务：独立待办 + 青蛙指派 + 区间完成（禁止无条件全表） */
+function tasksRangeWhereSql(
+  taskCols: Set<string>,
+  rangeStart: string,
+  rangeEnd: string,
+): { sql: string; params: string[] } {
+  const active = activeWhereSql(taskCols);
+  const frogCol = taskCols.has('frog_assigned_on');
+  const parts: string[] = [
+    '(project_id IS NULL AND parent_task_id IS NULL)',
+    `(extra_data IS NOT NULL AND (
+        extra_data LIKE '%frogAssignedDates%'
+        OR extra_data LIKE '%frogAssignedOn%'
+      ))`,
+    `(status = 'done' AND completed_at IS NOT NULL AND LEFT(completed_at, 10) BETWEEN ? AND ?)`,
+  ];
+  const params: string[] = [rangeStart, rangeEnd];
+  if (frogCol) {
+    parts.push(`(frog_assigned_on IS NOT NULL AND LEFT(frog_assigned_on, 10) BETWEEN ? AND ?)`);
+    params.push(rangeStart, rangeEnd);
+  }
+  return {
+    sql: `${active} AND (${parts.join(' OR ')})`,
+    params,
+  };
+}
+
 /**
  * 闭区间多日事实（高效）：一轮并行区间查询，内存按日展开后 merge。
  * lifeRoad 锚定 end（跳过日后的最后活跃日）。
@@ -403,6 +467,7 @@ export async function loadReviewPeriodFacts(
   const rangeStart = days[0]!;
   const rangeEnd = days[days.length - 1]!;
   const txnLimit = Math.min(500, Math.max(80, days.length * 40));
+  const taskWhere = tasksRangeWhereSql(taskCols, rangeStart, rangeEnd);
 
   const [
     taskRows,
@@ -420,7 +485,8 @@ export async function loadReviewPeriodFacts(
         `SELECT id, project_id, parent_task_id, title, status, completed_at, due_date,
                 created_at, updated_at, extra_data${frogSelect}
          FROM ${quoteIdent('tasks')}
-         WHERE ${activeWhereSql(taskCols)}`,
+         WHERE ${taskWhere.sql}`,
+        taskWhere.params,
       )
       .then(([rows]) => rows)
       .catch(() => [] as RowDataPacket[]),
@@ -591,11 +657,14 @@ export async function loadReviewPeriodFacts(
     else txnsByDay.set(ymd, [item]);
   }
 
+  const daySet = new Set(days);
+  const taskIndex = buildTaskDayIndex(tasks, daySet, boundary);
+
   const parts = days.map((day) =>
     assembleDayFacts({
       day,
       boundary,
-      tasks,
+      taskIndex,
       habits,
       checkIns,
       healthByDay,
