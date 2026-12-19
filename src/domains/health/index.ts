@@ -22,6 +22,11 @@ export {
 } from './queries.js';
 
 export {
+  DEFAULT_INTAKE_TARGETS,
+  readGlobalIntakeTargetsSetting,
+} from './shared.js';
+
+export {
   upsertIntakeTargets,
   type UpsertIntakeTargetsInput,
 } from './targets-commands.js';

@@ -1,7 +1,7 @@
 # API 路由索引 + 表写路径（生成物）
 
 > **勿手改。** 由 `npm run gen:api-index`（`scripts/gen-api-route-index.mjs`）生成。
-> 生成日：2026-12-03。鉴权列为尽力推断（router.use(requireAuth) / 内联 / 父 mount）。
+> 生成日：2026-12-19。鉴权列为尽力推断（router.use(requireAuth) / 内联 / 父 mount）。
 > 契约权威：[`../API_CONTRACT.md`](../API_CONTRACT.md)；写策略门禁：`npm run check:generic-write`。
 
 ## 1. 路由索引
@@ -44,13 +44,13 @@
 | GET | `/api/app/external/weather/daily` | yes | `src/routes/app/external.ts:81` |
 | GET | `/api/app/external/weather/hourly` | yes | `src/routes/app/external.ts:94` |
 | GET | `/api/app/external/weather/now` | yes | `src/routes/app/external.ts:71` |
-| DELETE | `/api/app/finance/budget` | yes | `src/routes/app/finance.ts:316` |
-| GET | `/api/app/finance/budget` | yes | `src/routes/app/finance.ts:266` |
-| PUT | `/api/app/finance/budget` | yes | `src/routes/app/finance.ts:279` |
-| PUT | `/api/app/finance/budget/refresh-day` | yes | `src/routes/app/finance.ts:330` |
-| DELETE | `/api/app/finance/savings-goal` | yes | `src/routes/app/finance.ts:372` |
-| GET | `/api/app/finance/savings-goal` | yes | `src/routes/app/finance.ts:342` |
-| PUT | `/api/app/finance/savings-goal` | yes | `src/routes/app/finance.ts:355` |
+| DELETE | `/api/app/finance/budget` | yes | `src/routes/app/finance.ts:305` |
+| GET | `/api/app/finance/budget` | yes | `src/routes/app/finance.ts:255` |
+| PUT | `/api/app/finance/budget` | yes | `src/routes/app/finance.ts:268` |
+| PUT | `/api/app/finance/budget/refresh-day` | yes | `src/routes/app/finance.ts:319` |
+| DELETE | `/api/app/finance/savings-goal` | yes | `src/routes/app/finance.ts:361` |
+| GET | `/api/app/finance/savings-goal` | yes | `src/routes/app/finance.ts:331` |
+| PUT | `/api/app/finance/savings-goal` | yes | `src/routes/app/finance.ts:344` |
 | GET | `/api/app/health/intakes` | yes | `src/routes/app/health.ts:50` |
 | POST | `/api/app/health/intakes` | yes | `src/routes/app/health.ts:76` |
 | DELETE | `/api/app/health/intakes/:id` | yes | `src/routes/app/health.ts:148` |
@@ -71,26 +71,26 @@
 | POST | `/api/app/inbox/read-all` | yes | `src/routes/app/inbox.ts:49` |
 | GET | `/api/app/memos` | yes | `src/routes/app/memos.ts:23` |
 | POST | `/api/app/memos` | yes | `src/routes/app/memos.ts:43` |
-| DELETE | `/api/app/memos/:id` | yes | `src/routes/app/memos.ts:83` |
+| DELETE | `/api/app/memos/:id` | yes | `src/routes/app/memos.ts:86` |
 | GET | `/api/app/memos/:id` | yes | `src/routes/app/memos.ts:33` |
 | PUT | `/api/app/memos/:id` | yes | `src/routes/app/memos.ts:63` |
-| POST | `/api/app/memos/:id/ai-review` | yes | `src/routes/app/memos.ts:99` |
+| POST | `/api/app/memos/:id/ai-review` | yes | `src/routes/app/memos.ts:102` |
 | GET | `/api/app/news/dates` | yes | `src/routes/app/news.ts:33` |
 | GET | `/api/app/news/items` | yes | `src/routes/app/news.ts:58` |
 | GET | `/api/app/news/latest` | yes | `src/routes/app/news.ts:43` |
-| GET | `/api/app/pages/finance/account-detail` | yes | `src/routes/app/finance.ts:180` |
-| GET | `/api/app/pages/finance/catalog` | yes | `src/routes/app/finance.ts:72` |
-| GET | `/api/app/pages/finance/daily-summaries` | yes | `src/routes/app/finance.ts:164` |
-| GET | `/api/app/pages/finance/home` | yes | `src/routes/app/finance.ts:56` |
-| GET | `/api/app/pages/finance/insights` | yes | `src/routes/app/finance.ts:203` |
-| GET | `/api/app/pages/finance/predicted-savings` | yes | `src/routes/app/finance.ts:251` |
-| GET | `/api/app/pages/finance/recent-days` | yes | `src/routes/app/finance.ts:82` |
-| GET | `/api/app/pages/finance/stats` | yes | `src/routes/app/finance.ts:217` |
-| GET | `/api/app/pages/finance/transactions` | yes | `src/routes/app/finance.ts:97` |
-| POST | `/api/app/pages/finance/transactions` | yes | `src/routes/app/finance.ts:117` |
-| DELETE | `/api/app/pages/finance/transactions/:id` | yes | `src/routes/app/finance.ts:152` |
-| PATCH | `/api/app/pages/finance/transactions/:id` | yes | `src/routes/app/finance.ts:140` |
-| PUT | `/api/app/pages/finance/transactions/:id` | yes | `src/routes/app/finance.ts:128` |
+| GET | `/api/app/pages/finance/account-detail` | yes | `src/routes/app/finance.ts:179` |
+| GET | `/api/app/pages/finance/catalog` | yes | `src/routes/app/finance.ts:71` |
+| GET | `/api/app/pages/finance/daily-summaries` | yes | `src/routes/app/finance.ts:163` |
+| GET | `/api/app/pages/finance/home` | yes | `src/routes/app/finance.ts:55` |
+| GET | `/api/app/pages/finance/insights` | yes | `src/routes/app/finance.ts:192` |
+| GET | `/api/app/pages/finance/predicted-savings` | yes | `src/routes/app/finance.ts:240` |
+| GET | `/api/app/pages/finance/recent-days` | yes | `src/routes/app/finance.ts:81` |
+| GET | `/api/app/pages/finance/stats` | yes | `src/routes/app/finance.ts:206` |
+| GET | `/api/app/pages/finance/transactions` | yes | `src/routes/app/finance.ts:96` |
+| POST | `/api/app/pages/finance/transactions` | yes | `src/routes/app/finance.ts:116` |
+| DELETE | `/api/app/pages/finance/transactions/:id` | yes | `src/routes/app/finance.ts:151` |
+| PATCH | `/api/app/pages/finance/transactions/:id` | yes | `src/routes/app/finance.ts:139` |
+| PUT | `/api/app/pages/finance/transactions/:id` | yes | `src/routes/app/finance.ts:127` |
 | GET | `/api/app/pages/profile/dietary` | yes | `src/routes/app/profile.ts:88` |
 | PUT | `/api/app/pages/profile/dietary` | yes | `src/routes/app/profile.ts:98` |
 | GET | `/api/app/pages/profile/hub` | yes | `src/routes/app/profile.ts:72` |
@@ -100,12 +100,13 @@
 | GET | `/api/app/pages/profile/wish-board` | yes | `src/routes/app/profile.ts:52` |
 | PUT | `/api/app/pages/profile/workout-days` | yes | `src/routes/app/profile.ts:112` |
 | GET | `/api/app/pages/projects` | yes | `src/routes/app/pages.ts:12` |
-| GET | `/api/app/pages/review/catalog` | yes | `src/routes/app/review.ts:52` |
-| GET | `/api/app/pages/review/daily` | yes | `src/routes/app/review.ts:64` |
-| GET | `/api/app/pages/review/home` | yes | `src/routes/app/review.ts:36` |
-| GET | `/api/app/pages/review/monthly` | yes | `src/routes/app/review.ts:91` |
-| GET | `/api/app/pages/review/week-metrics` | yes | `src/routes/app/review.ts:105` |
-| GET | `/api/app/pages/review/weekly` | yes | `src/routes/app/review.ts:77` |
+| GET | `/api/app/pages/review/catalog` | yes | `src/routes/app/review.ts:53` |
+| GET | `/api/app/pages/review/daily` | yes | `src/routes/app/review.ts:65` |
+| GET | `/api/app/pages/review/home` | yes | `src/routes/app/review.ts:37` |
+| GET | `/api/app/pages/review/monthly` | yes | `src/routes/app/review.ts:92` |
+| GET | `/api/app/pages/review/period-facts` | yes | `src/routes/app/review.ts:123` |
+| GET | `/api/app/pages/review/week-metrics` | yes | `src/routes/app/review.ts:106` |
+| GET | `/api/app/pages/review/weekly` | yes | `src/routes/app/review.ts:78` |
 | GET | `/api/app/pages/tasks` | yes | `src/routes/app/pages/tasks.ts:398` |
 | GET | `/api/app/pages/tasks/bootstrap-v2` | yes | `src/routes/app/pages/tasks.ts:281` |
 | GET | `/api/app/pages/tasks/catalog` | yes | `src/routes/app/pages/tasks.ts:254` |
@@ -130,9 +131,9 @@
 | POST | `/api/app/points/reset` | yes | `src/routes/app/points.ts:124` |
 | POST | `/api/app/push-tokens` | yes | `src/routes/app/reminders.ts:35` |
 | POST | `/api/app/recipes` | yes | `src/routes/app/recipes.ts:395` |
-| DELETE | `/api/app/recipes/:id` | yes | `src/routes/app/recipes.ts:439` |
+| DELETE | `/api/app/recipes/:id` | yes | `src/routes/app/recipes.ts:443` |
 | GET | `/api/app/recipes/:id` | yes | `src/routes/app/recipes.ts:385` |
-| PUT | `/api/app/recipes/:id` | yes | `src/routes/app/recipes.ts:417` |
+| PUT | `/api/app/recipes/:id` | yes | `src/routes/app/recipes.ts:419` |
 | GET | `/api/app/recipes/:id/cook-summary` | yes | `src/routes/app/recipes.ts:165` |
 | DELETE | `/api/app/recipes/basket` | yes | `src/routes/app/recipes.ts:244` |
 | GET | `/api/app/recipes/basket` | yes | `src/routes/app/recipes.ts:209` |
@@ -165,11 +166,11 @@
 | POST | `/api/app/reminder-inbox/read` | yes | `src/routes/app/reminders.ts:109` |
 | POST | `/api/app/reminder-inbox/read-all` | yes | `src/routes/app/reminders.ts:99` |
 | PUT | `/api/app/reminder-jobs` | yes | `src/routes/app/reminders.ts:57` |
-| GET | `/api/app/review/day-facts` | yes | `src/routes/app/review.ts:119` |
-| POST | `/api/app/review/fill-empty` | yes | `src/routes/app/review.ts:135` |
-| PATCH | `/api/app/review/journal` | yes | `src/routes/app/review.ts:153` |
-| GET | `/api/app/review/settings` | yes | `src/routes/app/review.ts:164` |
-| PUT | `/api/app/review/settings` | yes | `src/routes/app/review.ts:174` |
+| GET | `/api/app/review/day-facts` | yes | `src/routes/app/review.ts:139` |
+| POST | `/api/app/review/fill-empty` | yes | `src/routes/app/review.ts:155` |
+| PATCH | `/api/app/review/journal` | yes | `src/routes/app/review.ts:173` |
+| GET | `/api/app/review/settings` | yes | `src/routes/app/review.ts:184` |
+| PUT | `/api/app/review/settings` | yes | `src/routes/app/review.ts:194` |
 | GET | `/api/app/sync/changes` | yes | `src/routes/app/sync.ts:48` |
 | GET | `/api/app/sync/snapshot` | yes | `src/routes/app/sync.ts:106` |
 | GET | `/api/app/sync/snapshot-meta` | yes | `src/routes/app/sync.ts:92` |

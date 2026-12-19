@@ -10,6 +10,7 @@ import {
   getReviewDaily,
   getReviewHome,
   getReviewMonthly,
+  getReviewPeriodFacts,
   getReviewWeekMetrics,
   getReviewWeekly,
 } from '../../bff/pages/review.js';
@@ -108,6 +109,25 @@ router.get('/pages/review/week-metrics', async (req, res, next) => {
       start: parseStringQuery(req.query.start)?.trim() ?? '',
       end: parseStringQuery(req.query.end)?.trim() ?? '',
       rangeKind: parseStringQuery(req.query.rangeKind),
+    });
+    success(res, data);
+  } catch (err) {
+    handleReviewError(err, res, next);
+  }
+});
+
+/**
+ * GET /pages/review/period-facts — 维度卡区间事实（健康/任务/财务/道路）
+ * query: start, end, scope=daily|weekly|monthly, logicalToday?, skipYmds?
+ */
+router.get('/pages/review/period-facts', async (req, res, next) => {
+  try {
+    const data = await getReviewPeriodFacts({
+      start: parseStringQuery(req.query.start),
+      end: parseStringQuery(req.query.end),
+      scope: parseStringQuery(req.query.scope),
+      logicalToday: parseStringQuery(req.query.logicalToday),
+      skipYmds: parseStringQuery(req.query.skipYmds),
     });
     success(res, data);
   } catch (err) {

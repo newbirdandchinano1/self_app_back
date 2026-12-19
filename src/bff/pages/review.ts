@@ -5,6 +5,8 @@ import { formatRecordDateTimesForApi } from '../../utils/logical-day.js';
 import { addDaysToYmd, countInclusiveYmdDays, isValidYmd } from '../../utils/ymd.js';
 import type { AllowedTable } from '../../config/tables.js';
 import { ReviewPageError, resolveReviewLogicalToday } from '../../domains/review/errors.js';
+import { loadReviewPeriodFacts } from '../../domains/review/facts.js';
+import { resolvePeriodFactsWindow } from '../../domains/review/facts-window.js';
 
 export { ReviewPageError, resolveReviewLogicalToday };
 
@@ -505,5 +507,39 @@ export async function getReviewWeekMetrics(params: ReviewWeekMetricsParams) {
       start,
       end,
     },
+  };
+}
+
+export interface ReviewPeriodFactsParams {
+  start?: string;
+  end?: string;
+  scope?: string;
+  logicalToday?: string;
+  skipYmds?: string;
+}
+
+/**
+ * GET /pages/review/period-facts — 维度卡区间事实（健康/任务/财务/道路）。
+ * 只读聚合；窗校验见 resolvePeriodFactsWindow。
+ */
+export async function getReviewPeriodFacts(params: ReviewPeriodFactsParams) {
+  const window = resolvePeriodFactsWindow({
+    start: params.start,
+    end: params.end,
+    scope: params.scope,
+    logicalToday: params.logicalToday,
+    skipYmds: params.skipYmds,
+  });
+  const facts = await loadReviewPeriodFacts(window.start, window.end, {
+    skipYmds: window.skipYmds,
+    scope: window.scope,
+    includeLifeRoad: true,
+  });
+  return {
+    start: window.start,
+    end: window.end,
+    scope: window.scope,
+    facts,
+    meta: { serverTime: serverNowIso() },
   };
 }

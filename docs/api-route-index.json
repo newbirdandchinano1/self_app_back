@@ -243,49 +243,49 @@
     {
       "method": "DELETE",
       "path": "/api/app/finance/budget",
-      "line": 316,
+      "line": 305,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/finance/budget",
-      "line": 266,
+      "line": 255,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "PUT",
       "path": "/api/app/finance/budget",
-      "line": 279,
+      "line": 268,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "PUT",
       "path": "/api/app/finance/budget/refresh-day",
-      "line": 330,
+      "line": 319,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "DELETE",
       "path": "/api/app/finance/savings-goal",
-      "line": 372,
+      "line": 361,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/finance/savings-goal",
-      "line": 342,
+      "line": 331,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "PUT",
       "path": "/api/app/finance/savings-goal",
-      "line": 355,
+      "line": 344,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
@@ -432,7 +432,7 @@
     {
       "method": "DELETE",
       "path": "/api/app/memos/:id",
-      "line": 83,
+      "line": 86,
       "auth": "yes",
       "file": "src/routes/app/memos.ts"
     },
@@ -453,7 +453,7 @@
     {
       "method": "POST",
       "path": "/api/app/memos/:id/ai-review",
-      "line": 99,
+      "line": 102,
       "auth": "yes",
       "file": "src/routes/app/memos.ts"
     },
@@ -481,91 +481,91 @@
     {
       "method": "GET",
       "path": "/api/app/pages/finance/account-detail",
-      "line": 180,
+      "line": 179,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/finance/catalog",
-      "line": 72,
+      "line": 71,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/finance/daily-summaries",
-      "line": 164,
+      "line": 163,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/finance/home",
-      "line": 56,
+      "line": 55,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/finance/insights",
-      "line": 203,
+      "line": 192,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/finance/predicted-savings",
-      "line": 251,
+      "line": 240,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/finance/recent-days",
-      "line": 82,
+      "line": 81,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/finance/stats",
-      "line": 217,
+      "line": 206,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/finance/transactions",
-      "line": 97,
+      "line": 96,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/pages/finance/transactions",
-      "line": 117,
+      "line": 116,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "DELETE",
       "path": "/api/app/pages/finance/transactions/:id",
-      "line": 152,
+      "line": 151,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "PATCH",
       "path": "/api/app/pages/finance/transactions/:id",
-      "line": 140,
+      "line": 139,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
     {
       "method": "PUT",
       "path": "/api/app/pages/finance/transactions/:id",
-      "line": 128,
+      "line": 127,
       "auth": "yes",
       "file": "src/routes/app/finance.ts"
     },
@@ -635,42 +635,49 @@
     {
       "method": "GET",
       "path": "/api/app/pages/review/catalog",
-      "line": 52,
+      "line": 53,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/review/daily",
-      "line": 64,
+      "line": 65,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/review/home",
-      "line": 36,
+      "line": 37,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/review/monthly",
-      "line": 91,
+      "line": 92,
+      "auth": "yes",
+      "file": "src/routes/app/review.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/app/pages/review/period-facts",
+      "line": 123,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/review/week-metrics",
-      "line": 105,
+      "line": 106,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/pages/review/weekly",
-      "line": 77,
+      "line": 78,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },
@@ -845,7 +852,7 @@
     {
       "method": "DELETE",
       "path": "/api/app/recipes/:id",
-      "line": 439,
+      "line": 443,
       "auth": "yes",
       "file": "src/routes/app/recipes.ts"
     },
@@ -859,7 +866,7 @@
     {
       "method": "PUT",
       "path": "/api/app/recipes/:id",
-      "line": 417,
+      "line": 419,
       "auth": "yes",
       "file": "src/routes/app/recipes.ts"
     },
@@ -1090,35 +1097,35 @@
     {
       "method": "GET",
       "path": "/api/app/review/day-facts",
-      "line": 119,
+      "line": 139,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },
     {
       "method": "POST",
       "path": "/api/app/review/fill-empty",
-      "line": 135,
+      "line": 155,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },
     {
       "method": "PATCH",
       "path": "/api/app/review/journal",
-      "line": 153,
+      "line": 173,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },
     {
       "method": "GET",
       "path": "/api/app/review/settings",
-      "line": 164,
+      "line": 184,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },
     {
       "method": "PUT",
       "path": "/api/app/review/settings",
-      "line": 174,
+      "line": 194,
       "auth": "yes",
       "file": "src/routes/app/review.ts"
     },

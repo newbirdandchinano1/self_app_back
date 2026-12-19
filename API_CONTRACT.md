@@ -318,6 +318,45 @@ OpenAPI 片段：[`docs/openapi-s7-fragment.yaml`](./docs/openapi-s7-fragment.ya
 
 ---
 
+## 11. 复盘区间事实（period-facts）
+
+| 项 | 约定 |
+|----|------|
+| 路径 | `GET /api/app/pages/review/period-facts` |
+| 鉴权 | Bearer JWT |
+| 形态 | C 页聚合 BFF（只读） |
+| 实现 | `bff/pages/review.ts` → `domains/review/facts-period.ts` |
+| 兼容 | `GET /api/app/review/day-facts` 仍可用；内部转调单日分支 |
+
+**Query**
+
+| 参数 | 必填 | 说明 |
+|------|------|------|
+| `start` | 是 | `YYYY-MM-DD` |
+| `end` | 是 | `YYYY-MM-DD`，含首尾；`daily` 时钳为 `start` |
+| `scope` | 是 | `daily` \| `weekly` \| `monthly` |
+| `logicalToday` | 否 | 逻辑今日；缺省可用 `start` |
+| `skipYmds` | 否 | 逗号分隔 ymd（如周复盘日跳过） |
+
+**窗约束**：`weekly` ≤14 天；`monthly` ≤31 天；非法 → `ReviewPageError`（4xx）。
+
+**成功 `data`**
+
+```ts
+{
+  start: string;
+  end: string;
+  scope: 'daily' | 'weekly' | 'monthly';
+  facts: ReviewDayFacts; // 含 frogs/todos/habits、health/finance 序列、lifeRoad
+  meta: { serverTime: string };
+}
+```
+
+字段语义对齐 App `lib/review/review-day-facts.ts` + `review-life-road-facts.ts`。  
+后端禁止 N 日循环全表扫；消费端接入见复盘加载性能计划 Phase 4。
+
+---
+
 ## 相关文档
 
 | 文档 | 关系 |

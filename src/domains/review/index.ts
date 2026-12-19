@@ -17,6 +17,7 @@ export {
   getReviewDayFactsSummary,
   loadReviewDayFacts,
   loadReviewPeriodFacts,
+  mergeReviewDayFacts,
   REVIEW_BODY_VERSION,
   reviewDayFactsIsEmpty,
   reviewFactsTextForColumn,
@@ -24,7 +25,13 @@ export {
   WEEKDAY_LABELS,
   type ReviewDayFacts,
   type ReviewFactsScope,
+  type ReviewLifeRoadFacts,
 } from './facts.js';
+
+export {
+  resolvePeriodFactsWindow,
+  type ResolvedPeriodFactsWindow,
+} from './facts-window.js';
 
 export {
   fillEmptyReviewJournal,
