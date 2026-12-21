@@ -162,14 +162,19 @@ export async function listTags(opts?: { domain?: 'memo' | 'task' }) {
   );
 }
 
-/** 标签关联列表 */
-export async function listTagLinks() {
-  const [rows] = await db.query<RowDataPacket[]>(
-    `SELECT id, entity_type, entity_id, tag_id, created_at, updated_at, sync_status
+/** 标签关联列表（可按实体类型过滤；备忘拼盘默认 memo） */
+export async function listTagLinks(opts?: { entityType?: 'memo' | 'task' | 'project' | 'habit' }) {
+  const entityType = opts?.entityType;
+  const params: unknown[] = [];
+  let sql = `SELECT id, entity_type, entity_id, tag_id, created_at, updated_at, sync_status
      FROM tag_links
-     WHERE sync_status IS NULL OR sync_status != 'pending_delete'
-     ORDER BY updated_at DESC, id DESC`,
-  );
+     WHERE sync_status IS NULL OR sync_status != 'pending_delete'`;
+  if (entityType) {
+    sql += ` AND entity_type = ?`;
+    params.push(entityType);
+  }
+  sql += ` ORDER BY updated_at DESC, id DESC`;
+  const [rows] = await db.query<RowDataPacket[]>(sql, params);
   return (rows as Record<string, unknown>[]).map((row) =>
     formatRecordDateTimesForApi({ ...row }, 'tag_links'),
   );

@@ -21,12 +21,12 @@ function serverNowIso(): string {
   return new Date().toISOString();
 }
 
-/** 备忘列表拼盘：memos + memo 域 tags + tag_links 均走源 service */
+/** 备忘列表拼盘：memos + memo 域 tags + memo 实体 tag_links（子集，勿当全表快照 reconcile） */
 export async function getProfileMemoList() {
   const [memos, tags, tagLinks] = await Promise.all([
     listMemos(),
     listTags({ domain: 'memo' }),
-    listTagLinks(),
+    listTagLinks({ entityType: 'memo' }),
   ]);
   return {
     memos,

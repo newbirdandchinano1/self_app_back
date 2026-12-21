@@ -63,13 +63,13 @@ async function main() {
     const [agg, memos, tags, tagLinks] = await Promise.all([
       getProfileMemoList(),
       listMemos(),
-      listTags(),
-      listTagLinks(),
+      listTags({ domain: 'memo' }),
+      listTagLinks({ entityType: 'memo' }),
     ]);
     check('memos ≡ listMemos()', deepEqual(agg.memos, memos), diffHint(agg.memos, memos));
-    check('tags ≡ listTags()', deepEqual(agg.tags, tags), diffHint(agg.tags, tags));
+    check('tags ≡ listTags(memo)', deepEqual(agg.tags, tags), diffHint(agg.tags, tags));
     check(
-      'tagLinks ≡ listTagLinks()',
+      'tagLinks ≡ listTagLinks(memo)',
       deepEqual(agg.tagLinks, tagLinks),
       diffHint(agg.tagLinks, tagLinks),
     );

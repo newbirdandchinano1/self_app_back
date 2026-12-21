@@ -1,12 +1,9 @@
 /**
- * 到点派发：先写 reminder_inbox，再 Expo Push，再标 job sent。
- * 强提醒：主波派发后插入 +5 / +15 分钟 follow-up job。
+ * 到点派发：只写 reminder_inbox，再标 job sent。
+ * 系统栏由 App 本机 DATE 预约；不走 Expo/APNs 远程推送。
+ * 强提醒：主波派发后插入 +5 / +15 分钟 follow-up job（供收件箱同步）。
  */
 
-import {
-  deletePushToken,
-  listPushTokensForUser,
-} from './device-push-tokens.js';
 import {
   formatJobFireAtIso,
   insertFollowUpReminderJob,
@@ -34,62 +31,6 @@ function parsePayload(raw: unknown): Record<string, unknown> {
     }
   }
   return {};
-}
-
-async function sendExpoPush(params: {
-  tokens: string[];
-  title: string;
-  body: string;
-  data: Record<string, unknown>;
-  strong: boolean;
-}): Promise<void> {
-  if (params.tokens.length === 0) return;
-
-  const messages = params.tokens.map(to => ({
-    to,
-    title: params.title,
-    body: params.body,
-    data: params.data,
-    sound: 'default' as const,
-    priority: 'high' as const,
-    ...(params.strong
-      ? {
-          // iOS Time Sensitive 需 entitlement；无权限时 Expo 会降级
-          interruptionLevel: 'timeSensitive' as const,
-        }
-      : {}),
-    channelId:
-      typeof params.data.channelId === 'string' && params.data.channelId
-        ? params.data.channelId
-        : undefined,
-  }));
-
-  try {
-    const res = await fetch('https://exp.host/--/api/v2/push/send', {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Accept-Encoding': 'gzip, deflate',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(messages),
-    });
-    const json = (await res.json().catch(() => null)) as {
-      data?: Array<{ status?: string; details?: { error?: string }; message?: string }>;
-    } | null;
-    const results = Array.isArray(json?.data) ? json.data : [];
-    for (let i = 0; i < results.length; i++) {
-      const r = results[i];
-      if (r?.status === 'error' && r.details?.error === 'DeviceNotRegistered') {
-        const token = params.tokens[i];
-        if (token) {
-          void deletePushToken(token).catch(() => undefined);
-        }
-      }
-    }
-  } catch (e) {
-    console.warn('[reminder-dispatch] Expo Push 失败', e);
-  }
 }
 
 async function maybeEnqueueEscalations(job: DueReminderJobRow, payload: Record<string, unknown>): Promise<void> {
@@ -136,7 +77,6 @@ export async function dispatchDueReminderJobs(): Promise<{
 }> {
   const due = await listDueReminderJobs(DISPATCH_BATCH);
   let inboxWritten = 0;
-  let pushed = 0;
 
   for (const job of due) {
     const payload = parsePayload(job.payload_json);
@@ -160,18 +100,6 @@ export async function dispatchDueReminderJobs(): Promise<{
       });
       if (row) inboxWritten += 1;
 
-      const tokens = await listPushTokensForUser(job.user_id);
-      if (tokens.length > 0) {
-        await sendExpoPush({
-          tokens,
-          title: job.title,
-          body: job.body,
-          data,
-          strong: Boolean(job.strong),
-        });
-        pushed += 1;
-      }
-
       await maybeEnqueueEscalations(job, data);
       await markReminderJobStatus(job.id, 'sent');
     } catch (e) {
@@ -179,7 +107,7 @@ export async function dispatchDueReminderJobs(): Promise<{
     }
   }
 
-  return { processed: due.length, inboxWritten, pushed };
+  return { processed: due.length, inboxWritten, pushed: 0 };
 }
 
 const DEFAULT_INTERVAL_MS = 45_000;
@@ -210,7 +138,7 @@ export function startReminderDispatchScheduler(opts?: {
     dispatchTimer.unref();
   }
   console.log(
-    `[reminder-dispatch] 已调度：首跑 ${firstDelayMs}ms 后，此后每 ${intervalMs}ms`,
+    `[reminder-dispatch] 已调度（仅 inbox）：首跑 ${firstDelayMs}ms 后，此后每 ${intervalMs}ms`,
   );
 }
 

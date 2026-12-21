@@ -141,8 +141,7 @@ function buildEligibilityMessage(input: {
     else if (only.kind === 'available_from') {
       single = `尚未到开放兑换时间（自 ${formatAvailableFromLabel(only.title)} 起）`;
     } else if (only.kind === 'habit') {
-      if (only.missing) single = `绑定的小习惯「${only.title}」已删除`;
-      else if (only.ineligible) single = `小习惯「${only.title}」未设周期目标`;
+      if (only.ineligible) single = `小习惯「${only.title}」未设周期目标`;
       else if (only.habit_kind === 'break') {
         single = `戒除习惯「${only.title}」连续挑战尚未完成`;
       } else {
@@ -471,7 +470,12 @@ export async function evaluateWishBoardEligibility(
     });
   }
 
-  const pending = checks.filter((c) => !c.done);
+  // 绑定目标已删除 → 门槛作废，不进入 pending（与 assertWishBoardRedeemConditionsMet 一致）
+  const pending = checks.filter((c) => {
+    if (c.done) return false;
+    if (c.missing && c.kind !== 'net_worth') return false;
+    return true;
+  });
   const conditionsOk = pending.length === 0;
   const ok = pointsOk && conditionsOk;
   const guides: WishBoardGapGuide[] = [

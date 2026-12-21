@@ -338,7 +338,7 @@ function findAcceptanceDoneInExtra(
 /**
  * 云端强制：积分之外的绑定项目 / 任务 / 待办 / 习惯 / 道路 / 净资产 / 开放时间须全部满足才可兑换。
  * 项目：completed | archived | done | cancelled；任务与待办：done；道路节点：arrived；验收：done。
- * 缺失绑定目标视为未完成。
+ * 绑定目标已删除 → 条件作废，不拦截兑换。
  */
 export async function assertWishBoardRedeemConditionsMet(
   conn: PoolConnection,
@@ -400,14 +400,7 @@ export async function assertWishBoardRedeemConditionsMet(
     for (const habitId of conditions.habit_ids) {
       const row = byId.get(habitId);
       if (!row) {
-        pendingTitles.push('已删除的习惯');
-        pendingDetails.push({
-          kind: 'habit',
-          id: habitId,
-          title: '已删除的习惯',
-          missing: true,
-          habit_kind: null,
-        });
+        // 习惯已删：门槛作废
         continue;
       }
       const extra = row.extra_data;
@@ -448,20 +441,23 @@ export async function assertWishBoardRedeemConditionsMet(
     const byId = new Map(rows.map((r) => [String(r.id), r]));
     for (const projectId of conditions.project_ids) {
       const row = byId.get(projectId);
+      if (!row) {
+        // 项目已删：门槛作废
+        continue;
+      }
       const done =
-        row != null &&
-        (row.status === 'done' ||
-          row.status === 'cancelled' ||
-          row.status === 'completed' ||
-          row.status === 'archived');
+        row.status === 'done' ||
+        row.status === 'cancelled' ||
+        row.status === 'completed' ||
+        row.status === 'archived';
       if (!done) {
-        const title = row?.name != null ? String(row.name).trim() || '未知项目' : '已删除的项目';
+        const title = String(row.name ?? '').trim() || '未知项目';
         pendingTitles.push(title);
         pendingDetails.push({
           kind: 'project',
           id: projectId,
           title,
-          missing: !row,
+          missing: false,
         });
       }
     }
@@ -481,18 +477,19 @@ export async function assertWishBoardRedeemConditionsMet(
     const byId = new Map(rows.map((r) => [String(r.id), r]));
     for (const item of taskLike) {
       const row = byId.get(item.id);
-      const done = row != null && row.status === 'done';
-      if (!done) {
-        const fallback = item.kind === 'todo' ? '已删除的待办' : '已删除的任务';
+      if (!row) {
+        // 任务/待办已删：门槛作废
+        continue;
+      }
+      if (row.status !== 'done') {
         const unknown = item.kind === 'todo' ? '未知待办' : '未知任务';
-        const title =
-          row?.title != null ? String(row.title).trim() || unknown : fallback;
+        const title = String(row.title ?? '').trim() || unknown;
         pendingTitles.push(title);
         pendingDetails.push({
           kind: item.kind,
           id: item.id,
           title,
-          missing: !row,
+          missing: false,
         });
       }
     }
@@ -510,16 +507,18 @@ export async function assertWishBoardRedeemConditionsMet(
 
     for (const nodeId of conditions.life_road_node_ids) {
       const row = nodesById.get(nodeId);
-      const done = row != null && String(row.status) === 'arrived';
-      if (!done) {
-        const title =
-          row?.title != null ? String(row.title).trim() || '未知道路节点' : '已删除的道路节点';
+      if (!row) {
+        // 道路节点已删：门槛作废
+        continue;
+      }
+      if (String(row.status) !== 'arrived') {
+        const title = String(row.title ?? '').trim() || '未知道路节点';
         pendingTitles.push(title);
         pendingDetails.push({
           kind: 'life_road_node',
           id: nodeId,
           title,
-          missing: !row,
+          missing: false,
         });
       }
     }
@@ -537,15 +536,19 @@ export async function assertWishBoardRedeemConditionsMet(
           break;
         }
       }
-      if (!found || !found.done) {
-        const title = found?.text?.trim() || '已删除的道路验收';
+      if (!found) {
+        // 验收项已删：门槛作废
+        continue;
+      }
+      if (!found.done) {
+        const title = found.text.trim() || '未知验收项';
         pendingTitles.push(title);
         pendingDetails.push({
           kind: 'life_road_acceptance',
           id: acceptanceId,
           title,
-          missing: !found,
-          owner_title: found?.ownerTitle || null,
+          missing: false,
+          owner_title: found.ownerTitle || null,
         });
       }
     }
