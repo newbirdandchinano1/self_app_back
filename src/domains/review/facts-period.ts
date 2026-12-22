@@ -643,7 +643,15 @@ export async function loadReviewPeriodFacts(
     const calories = Number(row.calories ?? 0) || 0;
     const record: ReviewDayHealthRecord = {
       id,
-      title: healthIntakeRecordTitle(row),
+      title: healthIntakeRecordTitle({
+        intake_display_title: row.intake_display_title,
+        source_image_uri: row.source_image_uri,
+        quick_add_key: row.quick_add_key,
+        hydration,
+        protein,
+        carbohydrate,
+        calories,
+      }),
       calories,
       hydration,
       comment: String(row.intake_ai_comment ?? '').trim(),
