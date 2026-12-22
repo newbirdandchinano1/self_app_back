@@ -5,9 +5,14 @@
 export { WishBoardError } from './errors.js';
 export {
   AVAILABLE_FROM_CHECK_ID,
+  AVAILABLE_FROM_DEFERRED,
   NET_WORTH_CHECK_ID,
   REDEEM_CONDITIONS_KEY,
   emptyWishBoardRedeemConditions,
+  formatAvailableFromLabel,
+  formatAvailableFromPendingMessage,
+  isAvailableFromDeferred,
+  isAvailableFromMet,
   mergeWishBoardRedeemConditions,
   normalizeWishBoardRedeemConditionsInput,
   parseWishBoardRedeemConditions,

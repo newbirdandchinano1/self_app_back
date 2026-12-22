@@ -19,6 +19,8 @@ export type ReviewDayHealthRecord = {
   id: string;
   title: string;
   calories: number;
+  /** 单条水分（ml）；饮水行用于右侧展示 */
+  hydration?: number;
   comment: string;
 };
 

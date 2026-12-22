@@ -6,8 +6,9 @@ import { WishBoardError } from './errors.js';
 import {
   AVAILABLE_FROM_CHECK_ID,
   NET_WORTH_CHECK_ID,
-  formatAvailableFromLabel,
+  formatAvailableFromPendingMessage,
   formatMoneyLabel,
+  isAvailableFromDeferred,
   isAvailableFromMet,
   isHabitEligibleForWishRedeem,
   isHabitWishRedeemConditionMet,
@@ -139,7 +140,7 @@ function buildEligibilityMessage(input: {
     let single: string | null = null;
     if (only.kind === 'net_worth') single = `净资产不足（${only.title}）`;
     else if (only.kind === 'available_from') {
-      single = `尚未到开放兑换时间（自 ${formatAvailableFromLabel(only.title)} 起）`;
+      single = formatAvailableFromPendingMessage(only.title);
     } else if (only.kind === 'habit') {
       if (only.ineligible) single = `小习惯「${only.title}」未设周期目标`;
       else if (only.habit_kind === 'break') {
@@ -185,12 +186,13 @@ function guideForCheck(check: WishBoardEligibilityCheck): WishBoardGapGuide {
     };
   }
   if (check.kind === 'available_from') {
+    const deferred = isAvailableFromDeferred(check.title);
     return {
       kind: 'available_from',
       id: check.id,
       title: check.title,
-      hint: '等到开放兑换时间后再来',
-      action_label: '稍后再来',
+      hint: deferred ? '编辑心愿可改回指定时间或关闭限制' : '等到开放兑换时间后再来',
+      action_label: deferred ? '去编辑' : '稍后再来',
       module_id: 'wish.home',
       route: '/wish-board',
     };

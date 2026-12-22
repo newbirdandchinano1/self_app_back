@@ -5,6 +5,8 @@ import { WishBoardError } from './errors.js';
 export const REDEEM_CONDITIONS_KEY = 'redeem_conditions';
 export const NET_WORTH_CHECK_ID = 'min_net_worth';
 export const AVAILABLE_FROM_CHECK_ID = 'available_from';
+/** 开放兑换时间搁置：暂不开放兑换 */
+export const AVAILABLE_FROM_DEFERRED = 'deferred';
 
 export type WishBoardRedeemConditions = {
   project_ids: string[];
@@ -18,7 +20,7 @@ export type WishBoardRedeemConditions = {
   life_road_acceptance_ids: string[];
   /** 当前净资产须 ≥ 该值；null 表示不限制 */
   min_net_worth: number | null;
-  /** 本地墙上时钟 `YYYY-MM-DD HH:mm:00`；到达后才可兑换 */
+  /** 本地墙上时钟 `YYYY-MM-DD HH:mm:00`，或 `deferred`（暂不开放）；null 不限制 */
   available_from: string | null;
 };
 
@@ -89,11 +91,16 @@ export function formatMoneyLabel(value: number): string {
   return `${prefix}${abs.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+export function isAvailableFromDeferred(raw: string | null | undefined): boolean {
+  return String(raw ?? '').trim().toLowerCase() === AVAILABLE_FROM_DEFERRED;
+}
+
 function normalizeAvailableFrom(raw: unknown): string | null {
   if (raw == null || raw === '') return null;
   if (typeof raw !== 'string' && typeof raw !== 'number') return null;
   const text = String(raw).trim();
   if (!text) return null;
+  if (text.toLowerCase() === AVAILABLE_FROM_DEFERRED) return AVAILABLE_FROM_DEFERRED;
   const match = text.match(
     /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?)?/,
   );
@@ -198,6 +205,7 @@ export function mergeWishBoardRedeemConditions(
 
 export function isAvailableFromMet(availableFrom: string | null, now = new Date()): boolean {
   if (!availableFrom) return true;
+  if (isAvailableFromDeferred(availableFrom)) return false;
   const m = availableFrom.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
   if (!m) return false;
   const date = new Date(
@@ -213,9 +221,15 @@ export function isAvailableFromMet(availableFrom: string | null, now = new Date(
 }
 
 export function formatAvailableFromLabel(availableFrom: string): string {
+  if (isAvailableFromDeferred(availableFrom)) return '暂不开放兑换';
   const m = availableFrom.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):/);
   if (!m) return availableFrom;
   return `${m[1]}年${Number(m[2])}月${Number(m[3])}日 ${m[4]}:${m[5]}`;
+}
+
+export function formatAvailableFromPendingMessage(availableFrom: string): string {
+  if (isAvailableFromDeferred(availableFrom)) return '暂不开放兑换';
+  return `尚未到开放兑换时间（自 ${formatAvailableFromLabel(availableFrom)} 起）`;
 }
 
 export function parseHabitKind(extraData: unknown): 'build' | 'break' | 'task' {
@@ -365,7 +379,11 @@ export async function assertWishBoardRedeemConditionsMet(
 
   if (conditions.available_from && !isAvailableFromMet(conditions.available_from)) {
     const title = formatAvailableFromLabel(conditions.available_from);
-    pendingTitles.push(`开放兑换时间（自 ${title} 起）`);
+    pendingTitles.push(
+      isAvailableFromDeferred(conditions.available_from)
+        ? '暂不开放兑换'
+        : `开放兑换时间（自 ${title} 起）`,
+    );
     pendingDetails.push({
       kind: 'available_from',
       id: AVAILABLE_FROM_CHECK_ID,
@@ -563,7 +581,7 @@ export async function assertWishBoardRedeemConditionsMet(
     conditions.available_from
   ) {
     throw new WishBoardError(
-      `尚未到开放兑换时间（自 ${formatAvailableFromLabel(conditions.available_from)} 起）`,
+      formatAvailableFromPendingMessage(conditions.available_from),
       400,
       {
         ok: false,

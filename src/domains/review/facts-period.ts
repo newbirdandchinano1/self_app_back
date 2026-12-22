@@ -32,6 +32,7 @@ import {
   type ReviewDayFactItem,
   type ReviewDayFacts,
   type ReviewDayFinanceTxn,
+  type ReviewDayHealthRecord,
   type ReviewFactsScope,
   type ReviewLifeRoadProgressGrain,
 } from './facts-types.js';
@@ -48,7 +49,29 @@ type HealthDayAgg = {
   protein: number;
   carbohydrate: number;
   calories: number;
+  records: ReviewDayHealthRecord[];
 };
+
+function healthIntakeRecordTitle(row: {
+  intake_display_title?: unknown;
+  source_image_uri?: unknown;
+  quick_add_key?: unknown;
+  hydration?: unknown;
+  protein?: unknown;
+  carbohydrate?: unknown;
+  calories?: unknown;
+}): string {
+  const custom = String(row.intake_display_title ?? '').trim();
+  if (custom) return custom;
+  if (String(row.source_image_uri ?? '').trim()) return '拍照记录';
+  if (String(row.quick_add_key ?? '').trim()) return '快捷摄入';
+  const hydration = Number(row.hydration ?? 0) || 0;
+  const protein = Number(row.protein ?? 0) || 0;
+  const carbohydrate = Number(row.carbohydrate ?? 0) || 0;
+  const calories = Number(row.calories ?? 0) || 0;
+  if (hydration > 0 && protein <= 0 && carbohydrate <= 0 && calories <= 0) return '饮水';
+  return '摄入';
+}
 
 type TargetDay = {
   hydration: number;
@@ -295,7 +318,7 @@ function assembleDayFacts(params: {
   out.health.targetCarbohydrate = targets.carbohydrate;
   out.health.targetCalories = targets.calories;
   out.health.weightKg = weightByDay.get(day) ?? null;
-  out.health.records = [];
+  out.health.records = health?.records ?? [];
 
   const frogs: ReviewDayFactItem[] = [];
   const todos: ReviewDayFactItem[] = [];
@@ -451,18 +474,21 @@ export async function loadReviewPeriodFacts(
   const boundary = await resolveTasksBoundary();
   const dayExpr = logicalDaySql(boundary);
 
-  const [taskMeta, habitMeta, hciMeta, txnMeta, catMeta] = await Promise.all([
+  const [taskMeta, habitMeta, hciMeta, healthMeta, txnMeta, catMeta] = await Promise.all([
     getTableMeta('tasks'),
     getTableMeta('habits'),
     getTableMeta('habit_check_ins'),
+    getTableMeta('health_records'),
     getTableMeta('finance_transactions'),
     getTableMeta('finance_flow_categories'),
   ]);
   const taskCols = new Set(taskMeta.columns);
   const habitCols = new Set(habitMeta.columns);
   const hciCols = new Set(hciMeta.columns);
+  const healthCols = new Set(healthMeta.columns);
   const txnCols = new Set(txnMeta.columns);
   const catCols = new Set(catMeta.columns);
+  const healthActive = activeWhereSql(healthCols);
   const frogSelect = taskCols.has('frog_assigned_on') ? ', frog_assigned_on' : '';
   const rangeStart = days[0]!;
   const rangeEnd = days[days.length - 1]!;
@@ -508,14 +534,18 @@ export async function loadReviewPeriodFacts(
       .catch(() => [] as RowDataPacket[]),
     db
       .query<RowDataPacket[]>(
-        `SELECT LEFT(record_date, 10) AS ymd,
-                COALESCE(SUM(hydration), 0) AS hydration,
-                COALESCE(SUM(protein), 0) AS protein,
-                COALESCE(SUM(carbohydrate), 0) AS carbohydrate,
-                COALESCE(SUM(calories), 0) AS calories
+        `SELECT id, LEFT(record_date, 10) AS ymd,
+                COALESCE(hydration, 0) AS hydration,
+                COALESCE(protein, 0) AS protein,
+                COALESCE(carbohydrate, 0) AS carbohydrate,
+                COALESCE(calories, 0) AS calories,
+                quick_add_key, source_image_uri,
+                intake_display_title, intake_ai_comment,
+                created_at
          FROM health_records
-         WHERE LEFT(record_date, 10) BETWEEN ? AND ?
-         GROUP BY LEFT(record_date, 10)`,
+         WHERE ${healthActive}
+           AND LEFT(record_date, 10) BETWEEN ? AND ?
+         ORDER BY record_date DESC, created_at DESC, id DESC`,
         [rangeStart, rangeEnd],
       )
       .then(([rows]) => rows)
@@ -605,13 +635,35 @@ export async function loadReviewPeriodFacts(
   const healthByDay = new Map<string, HealthDayAgg>();
   for (const row of healthRows) {
     const ymd = String(row.ymd ?? '').slice(0, 10);
-    if (!isValidYmd(ymd)) continue;
-    healthByDay.set(ymd, {
-      hydration: Number(row.hydration ?? 0),
-      protein: Number(row.protein ?? 0),
-      carbohydrate: Number(row.carbohydrate ?? 0),
-      calories: Number(row.calories ?? 0),
-    });
+    const id = String(row.id ?? '').trim();
+    if (!isValidYmd(ymd) || !id) continue;
+    const hydration = Number(row.hydration ?? 0) || 0;
+    const protein = Number(row.protein ?? 0) || 0;
+    const carbohydrate = Number(row.carbohydrate ?? 0) || 0;
+    const calories = Number(row.calories ?? 0) || 0;
+    const record: ReviewDayHealthRecord = {
+      id,
+      title: healthIntakeRecordTitle(row),
+      calories,
+      hydration,
+      comment: String(row.intake_ai_comment ?? '').trim(),
+    };
+    const prev = healthByDay.get(ymd);
+    if (prev) {
+      prev.hydration += hydration;
+      prev.protein += protein;
+      prev.carbohydrate += carbohydrate;
+      prev.calories += calories;
+      prev.records.push(record);
+    } else {
+      healthByDay.set(ymd, {
+        hydration,
+        protein,
+        carbohydrate,
+        calories,
+        records: [record],
+      });
+    }
   }
 
   const targetsByDay = new Map<string, TargetDay>();
