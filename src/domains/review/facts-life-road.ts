@@ -5,6 +5,7 @@
 import type { RowDataPacket } from 'mysql2';
 import { db } from '../../db/index.js';
 import { getTableMeta } from '../../platform/crud/crud.js';
+import { formatTaskAuditWallClockKey } from '../../utils/logical-day.js';
 import { addDaysToYmd, isValidYmd } from '../../utils/ymd.js';
 import { parseExtraObject } from '../../utils/schedule-meta.js';
 import {
@@ -35,7 +36,22 @@ type LifeRoadWeekSlot = {
 export type LoadReviewLifeRoadFactsOpts = {
   seriesRange?: { startYmd: string; endYmd: string };
   seriesGrain?: ReviewLifeRoadProgressGrain;
+  /**
+   * 日复盘开放截止墙钟 key（`YYYY-MM-DDTHH:mm:ss`）。
+   * 之后新建的项目 / 任务不计入当日道路统计。
+   */
+  createdBeforeWallKey?: string | null;
 };
+
+function isCreatedAfterCutoff(
+  createdAt: string | null | undefined,
+  cutoffWallKey: string | null | undefined,
+): boolean {
+  if (!cutoffWallKey) return false;
+  const createdKey = formatTaskAuditWallClockKey(createdAt);
+  if (!createdKey) return false;
+  return createdKey > cutoffWallKey;
+}
 
 function quoteIdent(name: string): string {
   return `\`${name.replace(/`/g, '``')}\``;
@@ -227,8 +243,9 @@ export async function loadReviewLifeRoadFacts(
     const monthExtra =
       monthNode.extra_data == null ? null : String(monthNode.extra_data);
 
+    const cutoff = opts?.createdBeforeWallKey ?? null;
     const [projectRows] = await db.query<RowDataPacket[]>(
-      `SELECT id, name, status, extra_data
+      `SELECT id, name, status, extra_data, created_at
        FROM ${quoteIdent('projects')}
        WHERE ${activeWhereSql(projectCols)}
          AND life_month_goal_id = ?`,
@@ -243,8 +260,9 @@ export async function loadReviewLifeRoadFacts(
         status: String(p.status ?? ''),
         weekKey: parseLifeWeekKey(extra),
         extraData: extra,
+        created_at: p.created_at == null ? '' : String(p.created_at),
       };
-    }).filter((p) => p.id);
+    }).filter((p) => p.id && !isCreatedAfterCutoff(p.created_at, cutoff));
 
     const monthProjectCount = monthProjects.length;
     const monthProjectsDone = monthProjects.filter((p) => isTaskDone(p.status)).length;
@@ -255,13 +273,15 @@ export async function loadReviewLifeRoadFacts(
     if (projectIds.length > 0) {
       const placeholders = projectIds.map(() => '?').join(',');
       const [rows] = await db.query<RowDataPacket[]>(
-        `SELECT id, title, status, project_id, completed_at, extra_data
+        `SELECT id, title, status, project_id, completed_at, extra_data, created_at
          FROM ${quoteIdent('tasks')}
          WHERE ${activeWhereSql(taskCols)}
            AND project_id IN (${placeholders})`,
         projectIds,
       );
-      taskRows = rows;
+      taskRows = rows.filter(
+        (t) => !isCreatedAfterCutoff(t.created_at == null ? '' : String(t.created_at), cutoff),
+      );
     }
 
     let monthDone = 0;

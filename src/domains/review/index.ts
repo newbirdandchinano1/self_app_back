@@ -4,6 +4,7 @@
 export { ReviewPageError, resolveReviewLogicalToday } from './errors.js';
 
 export {
+  getDailyReviewOpenClock,
   getReviewSettings,
   putReviewSettings,
   ReviewSettingsError,

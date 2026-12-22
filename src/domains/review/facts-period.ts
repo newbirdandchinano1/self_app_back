@@ -6,6 +6,7 @@ import type { RowDataPacket } from 'mysql2';
 import { db } from '../../db/index.js';
 import {
   DEFAULT_TASKS_DAY_BOUNDARY,
+  formatTaskAuditWallClockKey,
   getLogicalYmdFromCreatedAt,
   type TasksDayBoundary,
 } from '../../utils/logical-day.js';
@@ -26,6 +27,7 @@ import {
 import { ReviewPageError } from './errors.js';
 import { mergeReviewDayFacts } from './facts-merge.js';
 import { loadReviewLifeRoadFacts } from './facts-life-road.js';
+import { getDailyReviewOpenClock } from './settings.js';
 import {
   emptyReviewDayFacts,
   emptyReviewLifeRoadFacts,
@@ -80,8 +82,31 @@ type TargetDay = {
   calories: number;
 };
 
-type HabitRow = { id: string; name: string; extra: string | null };
+type HabitRow = { id: string; name: string; extra: string | null; created_at: string };
 type CheckInKey = string; // `${habitId}|${ymd}`
+
+function pad2(n: number): string {
+  return n < 10 ? `0${n}` : String(n);
+}
+
+/** 日复盘开放截止墙钟 key：`YYYY-MM-DDTHH:mm:ss` */
+function dailyReviewOpenCutoffWallKey(
+  ymd: string,
+  clock: { hour: number; minute: number },
+): string | null {
+  if (!isValidYmd(ymd)) return null;
+  const hour = Math.max(0, Math.min(23, Math.floor(clock.hour)));
+  const minute = Math.max(0, Math.min(59, Math.floor(clock.minute)));
+  return `${ymd}T${pad2(hour)}:${pad2(minute)}:00`;
+}
+
+/** created_at 晚于开放时刻 → 不计入该日复盘统计；无法解析则保留（fail-open） */
+function isCreatedAfterReviewOpen(createdAt: string | null | undefined, cutoffWallKey: string | null): boolean {
+  if (!cutoffWallKey) return false;
+  const createdKey = formatTaskAuditWallClockKey(createdAt);
+  if (!createdKey) return false;
+  return createdKey > cutoffWallKey;
+}
 
 type TaskCacheRow = {
   id: string;
@@ -291,6 +316,8 @@ function assembleDayFacts(params: {
   targetsByDay: Map<string, TargetDay>;
   defaultTargets: TargetDay;
   txnsByDay: Map<string, TxnCacheRow[]>;
+  /** 开放时刻墙钟 key；之后新建的任务/习惯不计入该日 */
+  createdBeforeWallKey: string | null;
 }): ReviewDayFacts {
   const {
     day,
@@ -303,6 +330,7 @@ function assembleDayFacts(params: {
     targetsByDay,
     defaultTargets,
     txnsByDay,
+    createdBeforeWallKey,
   } = params;
   const out = emptyReviewDayFacts();
   const health = healthByDay.get(day);
@@ -327,6 +355,7 @@ function assembleDayFacts(params: {
 
   for (const row of taskIndex.frogsByDay.get(day) ?? []) {
     if (seenFrog.has(row.id)) continue;
+    if (isCreatedAfterReviewOpen(row.created_at, createdBeforeWallKey)) continue;
     seenFrog.add(row.id);
     frogs.push({
       kind: 'frog',
@@ -338,6 +367,7 @@ function assembleDayFacts(params: {
 
   for (const row of taskIndex.standalone) {
     if (seenFrog.has(row.id) || seenTodo.has(row.id)) continue;
+    if (isCreatedAfterReviewOpen(row.created_at, createdBeforeWallKey)) continue;
     const task: CalendarTaskRow = {
       id: row.id,
       project_id: row.project_id,
@@ -364,6 +394,7 @@ function assembleDayFacts(params: {
 
   for (const row of taskIndex.projectDoneByDay.get(day) ?? []) {
     if (seenFrog.has(row.id) || seenTodo.has(row.id)) continue;
+    if (isCreatedAfterReviewOpen(row.created_at, createdBeforeWallKey)) continue;
     seenFrog.add(row.id);
     frogs.push({
       kind: 'frog',
@@ -375,6 +406,7 @@ function assembleDayFacts(params: {
 
   const habitItems: ReviewDayFactItem[] = [];
   for (const h of habits) {
+    if (isCreatedAfterReviewOpen(h.created_at, createdBeforeWallKey)) continue;
     if (!isHabitScheduledOnLogicalYmd(h.extra, day)) continue;
     const kind = parseHabitKind(h.extra);
     const key = `${h.id}|${day}`;
@@ -518,7 +550,7 @@ export async function loadReviewPeriodFacts(
       .catch(() => [] as RowDataPacket[]),
     db
       .query<RowDataPacket[]>(
-        `SELECT id, name, extra_data FROM ${quoteIdent('habits')}
+        `SELECT id, name, extra_data, created_at FROM ${quoteIdent('habits')}
          WHERE ${activeWhereSql(habitCols)}`,
       )
       .then(([rows]) => rows)
@@ -622,6 +654,7 @@ export async function loadReviewPeriodFacts(
     id: String(h.id ?? ''),
     name: String(h.name ?? ''),
     extra: h.extra_data == null ? null : String(h.extra_data),
+    created_at: h.created_at == null ? '' : String(h.created_at),
   })).filter((h) => h.id);
 
   const checkIns = new Map<CheckInKey, number>();
@@ -719,6 +752,7 @@ export async function loadReviewPeriodFacts(
 
   const daySet = new Set(days);
   const taskIndex = buildTaskDayIndex(tasks, daySet, boundary);
+  const openClock = await getDailyReviewOpenClock().catch(() => ({ hour: 21, minute: 0 }));
 
   const parts = days.map((day) =>
     assembleDayFacts({
@@ -732,6 +766,7 @@ export async function loadReviewPeriodFacts(
       targetsByDay,
       defaultTargets,
       txnsByDay,
+      createdBeforeWallKey: dailyReviewOpenCutoffWallKey(day, openClock),
     }),
   );
 
@@ -748,9 +783,13 @@ export async function loadReviewPeriodFacts(
   const anchorYmd = days[days.length - 1]!;
   const seriesStartYmd = days[0]!;
   const seriesGrain = resolveSeriesGrain(opts?.scope, days.length);
+  /** 日范围：按锚定日开放时刻剔除之后新建的项目/任务；周月仍全量道路结构 */
+  const lifeRoadCutoff =
+    opts?.scope === 'daily' ? dailyReviewOpenCutoffWallKey(anchorYmd, openClock) : null;
   merged.lifeRoad = await loadReviewLifeRoadFacts(anchorYmd, {
     seriesRange: { startYmd: seriesStartYmd, endYmd: anchorYmd },
     seriesGrain,
+    createdBeforeWallKey: lifeRoadCutoff,
   }).catch(() =>
     emptyReviewLifeRoadFacts({ monthLabel: `${Number(anchorYmd.slice(5, 7))}月` }),
   );

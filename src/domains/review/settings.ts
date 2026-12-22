@@ -175,6 +175,21 @@ async function loadReminder(
   };
 }
 
+/**
+ * 日复盘开放时刻（与提醒 hour/minute 同源；与通知开关无关）。
+ * 到点前只读；到点后新建的任务 / 项目 / 习惯不计入当日复盘统计。
+ */
+export async function getDailyReviewOpenClock(): Promise<{ hour: number; minute: number }> {
+  const daily = await loadReminder(
+    KEYS.dailyReminderEnabled,
+    KEYS.dailyReminderHour,
+    KEYS.dailyReminderMinute,
+    DEFAULT_DAILY_HOUR,
+    DEFAULT_DAILY_MINUTE,
+  );
+  return { hour: daily.hour, minute: daily.minute };
+}
+
 export async function getReviewSettings(): Promise<ReviewSettings> {
   const [weekdayRaw, daily, weekly, pointsRaw] = await Promise.all([
     readSetting(KEYS.weeklyReviewWeekday),
