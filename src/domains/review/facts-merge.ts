@@ -50,6 +50,14 @@ function healthDayPointFromPart(part: ReviewDayFacts, ymd: string): ReviewHealth
     caloriesPct: metricPctCapped(h.calories, h.targetCalories),
     weightKg: h.weightKg,
     hasIntake,
+    hydration: h.hydration,
+    protein: h.protein,
+    carbohydrate: h.carbohydrate,
+    calories: h.calories,
+    targetHydration: h.targetHydration,
+    targetProtein: h.targetProtein,
+    targetCarbohydrate: h.targetCarbohydrate,
+    targetCalories: h.targetCalories,
   };
 }
 

@@ -42,6 +42,15 @@ export type ReviewHealthDayPoint = {
   caloriesPct: number;
   weightKg: number | null;
   hasIntake: boolean;
+  /** 当日摄入绝对量；供周/月图表点选详情 */
+  hydration?: number;
+  protein?: number;
+  carbohydrate?: number;
+  calories?: number;
+  targetHydration?: number;
+  targetProtein?: number;
+  targetCarbohydrate?: number;
+  targetCalories?: number;
 };
 
 export type ReviewTasksDayPoint = {
