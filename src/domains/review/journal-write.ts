@@ -555,14 +555,13 @@ async function buildWeeklyRollupPatch(
   const settings = await getReviewSettings();
   const configuredDow = settings.weekly_review_weekday;
   const weekEnd = addDaysToYmd(weekStartYmd, 6);
-  const skip = new Set<string>();
   const children: { label: string; fields: FieldMap }[] = [];
   const dailyColumnIds = await loadColumnIds('daily');
 
   for (let i = 0; i < 7; i++) {
     const ymd = addDaysToYmd(weekStartYmd, i);
+    // 复盘日不做日刊，文本汇总跳过；事实另按满周区间加载
     if (configuredDow != null && ymdDow(ymd) === configuredDow) {
-      skip.add(ymd);
       continue;
     }
     const row = await loadJournalRow('daily', ymd);
@@ -583,15 +582,11 @@ async function buildWeeklyRollupPatch(
     parentScope: 'weekly',
   });
 
+  // 日刊文本跳过复盘日；事实序列仍含满 7 天（复盘日也有健康/任务/财务数据）
   let factsPatch: FieldMap = {};
-  const activeDays = listDays(weekStartYmd, weekEnd).filter((d) => !skip.has(d));
-  if (activeDays.length > 0) {
-    const facts = await loadReviewPeriodFacts(activeDays[0]!, activeDays[activeDays.length - 1]!, {
-      skipYmds: skip,
-    });
-    if (!reviewDayFactsIsEmpty(facts)) {
-      factsPatch = builtinReviewFactsFieldPatch('weekly', facts);
-    }
+  const facts = await loadReviewPeriodFacts(weekStartYmd, weekEnd, { scope: 'weekly' });
+  if (!reviewDayFactsIsEmpty(facts)) {
+    factsPatch = builtinReviewFactsFieldPatch('weekly', facts);
   }
 
   const prefer = { ...textRollup, ...factsPatch };

@@ -211,6 +211,11 @@ function parseHabitKind(extraData: string | null): 'build' | 'break' | 'task' {
   return 'build';
 }
 
+/** 与 App `habit-shelve` 一致：搁置习惯不进主页打卡，也不进复盘未完成 */
+function isHabitShelved(extraData: string | null): boolean {
+  return parseExtraObject(extraData).habitShelved === true;
+}
+
 function parseHabitDailyGoal(extraData: string | null, kind: 'build' | 'break' | 'task'): number | null {
   const q = parseExtraObject(extraData).quantify as { dailyGoal?: unknown } | undefined;
   const g = q?.dailyGoal;
@@ -406,6 +411,7 @@ function assembleDayFacts(params: {
 
   const habitItems: ReviewDayFactItem[] = [];
   for (const h of habits) {
+    if (isHabitShelved(h.extra)) continue;
     if (isCreatedAfterReviewOpen(h.created_at, createdBeforeWallKey)) continue;
     if (!isHabitScheduledOnLogicalYmd(h.extra, day)) continue;
     const kind = parseHabitKind(h.extra);

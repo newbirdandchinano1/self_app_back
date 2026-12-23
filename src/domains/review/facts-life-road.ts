@@ -333,10 +333,14 @@ export async function loadReviewLifeRoadFacts(
         weekTasks.filter((t) => isTaskDone(t.status)).length +
         emptyShells.filter((p) => isTaskDone(p.status)).length;
       weekTotal = weekTasks.length + emptyShells.length;
-      weekTitles = weekTasks
-        .slice(0, 3)
-        .map((t) => t.title)
-        .filter(Boolean);
+      // 与 Hub 本周推进预览对齐：任务标题优先，空壳项目名补齐，最多 3 条
+      weekTitles = [
+        ...weekTasks.map((t) => t.title),
+        ...emptyShells.map((p) => p.name),
+      ]
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 3);
       void monthExtra;
     }
 
