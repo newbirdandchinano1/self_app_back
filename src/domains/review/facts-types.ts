@@ -83,6 +83,15 @@ export type ReviewLifeRoadEmptyReason =
   | 'no_week_tasks'
   | null;
 
+/** 月达标清单条目（对齐 App life-road acceptance_criteria，复盘只读） */
+export type ReviewLifeRoadAcceptanceItem = {
+  id: string;
+  text: string;
+  done: boolean;
+  priority: 'p0' | 'p1' | 'p2' | 'p3' | 'p4';
+  children?: ReviewLifeRoadAcceptanceItem[];
+};
+
 export type ReviewLifeRoadFacts = {
   monthTitle: string | null;
   monthStatus: string | null;
@@ -101,6 +110,8 @@ export type ReviewLifeRoadFacts = {
   emptyReason: ReviewLifeRoadEmptyReason;
   progressSeries: ReviewLifeRoadProgressPoint[];
   progressGrain: ReviewLifeRoadProgressGrain | null;
+  /** 本月达标清单（任务树）；无清单时为空数组 */
+  acceptanceItems: ReviewLifeRoadAcceptanceItem[];
 };
 
 export type ReviewDayFacts = {
@@ -165,6 +176,7 @@ export function emptyReviewLifeRoadFacts(opts?: { monthLabel?: string }): Review
     emptyReason: 'no_month_goal',
     progressSeries: [],
     progressGrain: null,
+    acceptanceItems: [],
   };
 }
 

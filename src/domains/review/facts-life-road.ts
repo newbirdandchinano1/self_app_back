@@ -10,10 +10,67 @@ import { addDaysToYmd, isValidYmd } from '../../utils/ymd.js';
 import { parseExtraObject } from '../../utils/schedule-meta.js';
 import {
   emptyReviewLifeRoadFacts,
+  type ReviewLifeRoadAcceptanceItem,
   type ReviewLifeRoadFacts,
   type ReviewLifeRoadProgressGrain,
   type ReviewLifeRoadProgressPoint,
 } from './facts-types.js';
+
+const ACCEPTANCE_EXTRA_KEY = 'acceptance_criteria';
+const ACCEPTANCE_MAX_DEPTH = 3;
+const ACCEPTANCE_TEXT_MAX = 80;
+
+function parseAcceptancePriority(raw: unknown): ReviewLifeRoadAcceptanceItem['priority'] {
+  const s = String(raw ?? '')
+    .trim()
+    .toLowerCase();
+  if (s === 'p0' || s === '0') return 'p0';
+  if (s === 'p2' || s === '2') return 'p2';
+  if (s === 'p3' || s === '3') return 'p3';
+  if (s === 'p4' || s === '4') return 'p4';
+  return 'p1';
+}
+
+function normalizeAcceptanceItem(
+  raw: unknown,
+  depth: number,
+): ReviewLifeRoadAcceptanceItem | null {
+  if (depth > ACCEPTANCE_MAX_DEPTH) return null;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  const text = String(o.text ?? '').trim();
+  if (!text) return null;
+  const idRaw = String(o.id ?? '').trim();
+  const childrenRaw = Array.isArray(o.children) ? o.children : [];
+  const children: ReviewLifeRoadAcceptanceItem[] = [];
+  for (const child of childrenRaw) {
+    const n = normalizeAcceptanceItem(child, depth + 1);
+    if (n) children.push(n);
+  }
+  const item: ReviewLifeRoadAcceptanceItem = {
+    id: (idRaw || `lac_${depth}_${children.length}`).slice(0, 36),
+    text: [...text].slice(0, ACCEPTANCE_TEXT_MAX).join(''),
+    done: Boolean(o.done),
+    priority: depth === 1 ? parseAcceptancePriority(o.priority) : 'p1',
+  };
+  if (children.length > 0) item.children = children;
+  return item;
+}
+
+/** 从月节点 extra_data.acceptance_criteria 解析达标清单；坏数据静默为空 */
+function parseAcceptanceCriteria(
+  extraData: string | null | undefined,
+): ReviewLifeRoadAcceptanceItem[] {
+  const obj = parseExtraObject(extraData ?? null);
+  const list = obj[ACCEPTANCE_EXTRA_KEY];
+  if (!Array.isArray(list)) return [];
+  const out: ReviewLifeRoadAcceptanceItem[] = [];
+  for (const row of list) {
+    const item = normalizeAcceptanceItem(row, 1);
+    if (item) out.push(item);
+  }
+  return out;
+}
 
 const STATUS_LABELS: Record<string, string> = {
   on_track: '在路上',
@@ -341,8 +398,9 @@ export async function loadReviewLifeRoadFacts(
         .map((s) => s.trim())
         .filter(Boolean)
         .slice(0, 3);
-      void monthExtra;
     }
+
+    const acceptanceItems = parseAcceptanceCriteria(monthExtra);
 
     let emptyReason: ReviewLifeRoadFacts['emptyReason'] = monthProjectCount
       ? weekTotal > 0
@@ -411,6 +469,7 @@ export async function loadReviewLifeRoadFacts(
       emptyReason,
       progressSeries,
       progressGrain,
+      acceptanceItems,
     };
   } catch {
     return empty;
